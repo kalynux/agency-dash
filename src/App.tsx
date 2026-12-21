@@ -49,6 +49,7 @@ const Login = lazy(() => import('@/pages/Login').then((m) => ({ default: m.Login
 const Register = lazy(() => import('@/pages/Register').then((m) => ({ default: m.Register })));
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword').then((m) => ({ default: m.ForgotPassword })));
 const AccountClosed = lazy(() => import('@/pages/AccountClosed').then((m) => ({ default: m.AccountClosed })));
+const SignedOut = lazy(() => import('@/pages/SignedOut').then((m) => ({ default: m.SignedOut })));
 
 // Layout
 import { Sidebar } from '@/components/layout/Sidebar';
@@ -64,6 +65,7 @@ import { cn } from '@/lib/utils';
 import { resolveDeepLink } from '@/lib/notification-display';
 import { ACCOUNT_CLOSED_PATH, ROLE_CLOSED_SIGN_OUT_CODE, signOutDestination } from '@/lib/roleClosure';
 import { forgetBiometricSignIn } from '@/lib/biometricUnlock';
+import { isNative } from '@/platform/env';
 import { ProfileLanguageSync } from '@/i18n/ProfileLanguageSync';
 
 // Native shell behaviour (CAPACITOR-PLAN.md → Phase 3). Both are inert on the
@@ -461,7 +463,9 @@ function AppContent() {
               <Routes>
                 {/* Public auth routes — outside OnboardingGuard, because the
                     guard's answer to "no session" is to send people here. */}
-                <Route path="/login" element={<Login />} />
+                {/* The app signs in here; the browser signs in on the main
+                    Wi-Mall site, so `/login` there only links back to it. */}
+                <Route path="/login" element={isNative ? <Login /> : <SignedOut />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />
                 {/* After a confirmed closure that took the last role — there is
