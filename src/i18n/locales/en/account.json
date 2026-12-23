@@ -613,6 +613,11 @@
           "title_one": "{{count}} stock request is waiting",
           "title_other": "{{count}} stock requests are waiting",
           "action": "Answer or withdraw them."
+        },
+        "team_members": {
+          "title_one": "{{count}} team member or invitation remains",
+          "title_other": "{{count}} team members or invitations remain",
+          "action": "Remove your team members and revoke pending invitations."
         }
       }
     },

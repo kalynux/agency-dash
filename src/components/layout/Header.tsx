@@ -13,7 +13,10 @@ import {
   ArrowRight,
   LogOut,
   User,
+  ArrowLeftRight,
 } from 'lucide-react';
+import { useCanSwitchWorkspace } from '@/hooks/useCanSwitchWorkspace';
+import { useTeamContext, WORKSPACES_PATH } from '@/store/teamContext.store';
 import { Button } from '@/components/ui/button';
 import { GlobalSearch } from '@/components/layout/GlobalSearch';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -26,9 +29,10 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { LogoutConfirmDialog } from '@/components/auth/LogoutConfirmDialog';
-import { QUICK_ACTIONS, type QuickAction } from '@/config/quickActions';
+import { visibleQuickActions, type QuickAction } from '@/config/quickActions';
 import { notificationVisual, notificationHref } from '@/lib/notification-display';
 import { tx } from '@/i18n/tx';
+import { useMagazin } from '@/store/magazin.store';
 
 function initialsOf(name: string): string {
   return name
@@ -64,9 +68,19 @@ export function Header() {
   const { session } = useOnboarding();
   const roleEntity = session?.role_entity;
 
-  const agencyName = roleEntity?.agency_name || t('sidebar.fallbackAgencyName');
-  const agencyLogo = roleEntity?.logo_url || null;
+  // The magazin is the business identity for everyone, staff included (since
+  // 2026-12-23 every member may read it); the session only fills the first paint.
+  const { data: magazin } = useMagazin();
+  const agencyName =
+    magazin?.name?.trim() || roleEntity?.agency_name || t('sidebar.fallbackAgencyName');
+  const agencyLogo = magazin?.logo?.url ?? roleEntity?.logo_url ?? null;
   const agencyEmail = roleEntity?.email ?? '';
+  // Team accounts: a staff member sees which roles they hold here instead of the
+  // business's email; an owner's menu is unchanged.
+  const canSwitchWorkspace = useCanSwitchWorkspace();
+  const { isOwner, context: teamContext, can } = useTeamContext();
+  const menuSubline =
+    !isOwner && teamContext?.roleLabels.length ? teamContext.roleLabels.join(', ') : agencyEmail;
 
   const toggleSearch = () => setIsSearchOpen((v) => !v);
 
@@ -125,7 +139,7 @@ export function Header() {
               <DropdownMenuContent align="end" className="w-60">
                 <DropdownMenuLabel>{t('header.quickActions')}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                {QUICK_ACTIONS.map((action) => (
+                {visibleQuickActions(can).map((action) => (
                   <DropdownMenuItem
                     key={action.id}
                     onClick={() => handleQuickAction(action)}
@@ -227,9 +241,9 @@ export function Header() {
                 <DropdownMenuLabel>
                   <div className="flex flex-col">
                     <span className="truncate">{agencyName}</span>
-                    {agencyEmail && (
+                    {menuSubline && (
                       <span className="text-xs text-muted-foreground font-normal truncate">
-                        {agencyEmail}
+                        {menuSubline}
                       </span>
                     )}
                   </div>
@@ -239,6 +253,12 @@ export function Header() {
                   <User className="w-4 h-4" />
                   {t('header.profile')}
                 </DropdownMenuItem>
+                {canSwitchWorkspace && (
+                  <DropdownMenuItem onClick={() => navigate(WORKSPACES_PATH)} className="gap-2">
+                    <ArrowLeftRight className="w-4 h-4" />
+                    {t('header.switchWorkspace')}
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onSelect={(e) => {

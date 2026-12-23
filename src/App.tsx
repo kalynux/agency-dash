@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { createContext, useContext, useCallback, useState, useEffect, lazy, Suspense } from 'react';
+import { createContext, useContext, useCallback, useState, useEffect, lazy, Suspense, type ReactNode } from 'react';
 import { Toaster } from '@/components/ui/sonner';
 import { LoadingState } from '@/components/common/state-views';
 import { RouteErrorBoundary } from '@/components/common/RouteErrorBoundary';
@@ -50,6 +50,13 @@ const Register = lazy(() => import('@/pages/Register').then((m) => ({ default: m
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword').then((m) => ({ default: m.ForgotPassword })));
 const AccountClosed = lazy(() => import('@/pages/AccountClosed').then((m) => ({ default: m.AccountClosed })));
 const SignedOut = lazy(() => import('@/pages/SignedOut').then((m) => ({ default: m.SignedOut })));
+// Team accounts: another app hands a person over here, and a live session picks
+// another of its workspaces there.
+const AuthHandoff = lazy(() => import('@/pages/AuthHandoff').then((m) => ({ default: m.AuthHandoff })));
+const Workspaces = lazy(() => import('@/pages/Workspaces').then((m) => ({ default: m.Workspaces })));
+// The owner's team screen, and the page an invitation link opens (no session needed).
+const Team = lazy(() => import('@/pages/Team').then((m) => ({ default: m.Team })));
+const TeamInvitation = lazy(() => import('@/pages/TeamInvitation').then((m) => ({ default: m.TeamInvitation })));
 
 // Layout
 import { Sidebar } from '@/components/layout/Sidebar';
@@ -60,7 +67,8 @@ import { StatusBarScrim } from '@/components/layout/StatusBarScrim';
 import { PageRefreshProvider } from '@/store/pageRefresh.store';
 import { useIsMobile, useIsBelowDesktop } from '@/hooks/use-mobile';
 import { useSwipeNavigation } from '@/hooks/use-swipe-navigation';
-import { MOBILE_TAB_PATHS } from '@/config/navigation';
+import { MOBILE_TAB_PATHS, canOpen } from '@/config/navigation';
+import { NoAccess } from '@/components/common/NoAccess';
 import { cn } from '@/lib/utils';
 import { resolveDeepLink } from '@/lib/notification-display';
 import { ACCOUNT_CLOSED_PATH, ROLE_CLOSED_SIGN_OUT_CODE, signOutDestination } from '@/lib/roleClosure';
@@ -112,6 +120,10 @@ import { FeeProposalsProvider } from '@/store/feeProposals.store';
 // and by Account → Close agency account.
 import { ClosureRequestProvider } from '@/store/closureRequest.store';
 import { ClosureRequestBanner } from '@/components/account/ClosureRequestBanner';
+
+// Team accounts — what this session may do (`GET /api/me/team-context`). Above
+// the routes so the picker, the shell and the pages all read the same answer.
+import { TeamContextProvider, WORKSPACES_PATH, useTeamContext } from '@/store/teamContext.store';
 
 // ─── Shared content-frame width ──────────────────────────────────────────────
 // The header and the main content share one centered column so their edges line
@@ -172,7 +184,7 @@ export const useAuth = () => useContext(LegacyAuthContext);
 // Overview with no explanation — not a 404, a silent wrong page, which is worse,
 // and `replace` destroyed the URL so nothing downstream could recover it.
 //
-// It cannot loop: `resolveDeepLink` only ever returns one of nine routes that
+// It cannot loop: `resolveDeepLink` only ever returns one of eleven routes that
 // all match a real `<Route>` above, and an unrecognised path falls back to the
 // index rather than to another translation.
 
@@ -204,6 +216,20 @@ function PushDeliveryBridge() {
   return null;
 }
 
+// ─── Team route gate ──────────────────────────────────────────────────────────
+//
+// A team member whose roles do not cover a screen gets "no access" in place of
+// the page, whether they arrived by the sidebar (which already hides it), a
+// bookmark, a notification or a pasted link. The page would only collect 403s.
+// Optimistic until the team context is known, so an owner never sees a flash.
+
+function TeamRouteGate({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  const { known, can } = useTeamContext();
+  if (known && !canOpen(pathname, can)) return <NoAccess className="py-24" />;
+  return <>{children}</>;
+}
+
 // ─── Dashboard shell ──────────────────────────────────────────────────────────
 
 function DashboardShell() {
@@ -224,10 +250,13 @@ function DashboardShell() {
    * `navigate` (a push, not a replace) so the gesture and a tap on the same tab
    * leave identical history behind them.
    */
+  const { can } = useTeamContext();
   const goSection = (delta: number): boolean => {
-    const index = MOBILE_TAB_PATHS.indexOf(pathname as (typeof MOBILE_TAB_PATHS)[number]);
+    // Only the sections this session can open: a dispatcher swipes past Payout.
+    const sections = MOBILE_TAB_PATHS.filter((path) => canOpen(path, can));
+    const index = sections.indexOf(pathname as (typeof MOBILE_TAB_PATHS)[number]);
     if (index < 0) return false;
-    const next = MOBILE_TAB_PATHS[index + delta];
+    const next = sections[index + delta];
     if (!next) return false;
     navigate(next);
     return true;
@@ -294,6 +323,7 @@ function DashboardShell() {
                 <RouteErrorBoundary>
                 <PageRefreshProvider>
                 <Suspense fallback={<RouteFallback />}>
+                <TeamRouteGate>
                 <Routes>
                   <Route index element={<Overview />} />
                   <Route path="shipments" element={<Shipments />} />
@@ -339,8 +369,11 @@ function DashboardShell() {
                   <Route path="settings/storage" element={<Navigate to="/dashboard/media" replace />} />
                   <Route path="settings" element={<Navigate to="/dashboard/settings/policies" replace />} />
                   <Route path="settings/:tab" element={<Settings />} />
+                  <Route path="team" element={<Navigate to="/dashboard/team/members" replace />} />
+                  <Route path="team/:tab" element={<Team />} />
                   <Route path="*" element={<DeepLinkCatchAll />} />
                 </Routes>
+                </TeamRouteGate>
                 </Suspense>
                 </PageRefreshProvider>
                 </RouteErrorBoundary>
@@ -405,8 +438,8 @@ function AppContent() {
   // with `AUTH_ROLE_CLOSED` otherwise — whatever a stray poller was refused with.
   useEffect(() => {
     const onLogout = (event: Event) => {
-      const cause = (event as CustomEvent<{ code?: string } | undefined>).detail;
-      const { to, state } = signOutDestination(cause?.code);
+      const cause = (event as CustomEvent<{ code?: string; hint?: string } | undefined>).detail;
+      const { to, state } = signOutDestination(cause?.code, cause?.hint);
       // Closed on another device: a saved fingerprint sign-in can only fail
       // from now on, so retire it rather than offer a button that cannot work.
       if (cause?.code === ROLE_CLOSED_SIGN_OUT_CODE) void forgetBiometricSignIn();
@@ -454,6 +487,7 @@ function AppContent() {
                   needs to know whether anyone is signed in; renders nothing on
                   the web and nothing when the feature is off. */}
               <BiometricAppLock />
+              <TeamContextProvider>
               {/* The outer boundary covers the auth screens and onboarding,
                   which render without the dashboard shell and so have no
                   chrome of their own to hold the frame. Full-height, because
@@ -471,6 +505,23 @@ function AppContent() {
                 {/* After a confirmed closure that took the last role — there is
                     no session left, so it sits outside every guard. */}
                 <Route path={ACCOUNT_CLOSED_PATH} element={<AccountClosed />} />
+                {/* Another app sends a person here with a 60-second code for
+                    one of their agency workspaces — no session yet. */}
+                <Route path="/auth/handoff" element={<AuthHandoff />} />
+                {/* An invitation link to join a business's team. Works signed
+                    out (accept by signing in or creating an account) and
+                    signed in to any workspace. */}
+                <Route path="/team-invitation" element={<TeamInvitation />} />
+                {/* The picker for a live session: switch, or recover after
+                    another tab switched. Any onboarding step. */}
+                <Route
+                  path={WORKSPACES_PATH}
+                  element={
+                    <OnboardingGuard anyStep>
+                      <Workspaces />
+                    </OnboardingGuard>
+                  }
+                />
 
                 {/* Onboarding — gated: must be authenticated, step > 0 */}
                 <Route
@@ -500,6 +551,7 @@ function AppContent() {
               </Routes>
               </Suspense>
               </RouteErrorBoundary>
+              </TeamContextProvider>
             </OnboardingProvider>
           </OnboardingErrorBoundary>
           {/* The offsets are sonner's own defaults (24px desktop, 16px mobile)

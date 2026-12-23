@@ -16,7 +16,9 @@
     "open": "Live",
     "closed": "Disconnected",
     "error": "Connection error",
-    "errorBanner": "Couldn't reach the live-tracking service. It authenticates on your session cookie (same-site) — if geo-tracker runs on a different domain, a bearer token is required (see env/README.md)."
+    "errorBanner": "Couldn't reach the live-tracking service. It authenticates on your session cookie (same-site) — if geo-tracker runs on a different domain, a bearer token is required (see env/README.md).",
+    "halted": "Stopped",
+    "haltedHint": "The live map has stopped and won't reconnect on its own."
   },
   "board": {
     "truncated": "You have more shipments in flight than the map can show at once — some are not listed.",

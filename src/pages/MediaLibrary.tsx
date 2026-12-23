@@ -39,6 +39,7 @@ import {
   UserCircle,
   Video,
   X,
+  Lock,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -62,7 +63,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { EmptyState } from '@/components/common/state-views';
+import { EmptyState, LoadingState } from '@/components/common/state-views';
 import { PageHeader } from '@/components/layout/PageContainer';
 import { usePageRefresh } from '@/store/pageRefresh.store';
 import { UploadSourceSheet } from '@/components/common/UploadSourceSheet';
@@ -74,7 +75,9 @@ import {
 } from '@/components/common/SearchFilterBar';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn, formatFileSize, storageBarColor, storagePercent } from '@/lib/utils';
-import { getApiErrorMessage } from '@/lib/errors';
+import { getApiErrorMessage, isTeamPermissionError } from '@/lib/errors';
+import { useTeamContext } from '@/store/teamContext.store';
+import { MEDIA_LIBRARY_PERMISSION } from '@/types/workspace.types';
 import { tx, txStatic, type AnyTFunction } from '@/i18n/tx';
 import { getUploadErrorMessage } from '@/lib/uploadErrors';
 import { ApiError } from '@/types/api';
@@ -336,7 +339,42 @@ function FilePreview({ file }: { file: ApiFile }) {
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
+/**
+ * The file library is not every team member's (owner decision O-25): listing,
+ * viewing, renaming and deleting library files needs `magazin.edit`. A staff
+ * session without it gets "You don't have access" here — no list request is
+ * even made — while uploading from any form keeps working (MediaPicker's
+ * upload-only mode). Owners hold every key, so for them nothing changes.
+ *
+ * The server is the judge either way: a `403 AUTH_TEAM_PERMISSION_FORBIDDEN`
+ * naming `magazin.edit` from any library call (a role changed mid-session)
+ * flips this to the same screen. Never a sign-out.
+ */
 export function MediaLibrary() {
+  const { status, can } = useTeamContext();
+  const [refused, setRefused] = useState(false);
+
+  // Unknown yet — asking now could only produce a 403 to throw away.
+  if (status === 'loading') return <LoadingState className="py-24" />;
+  if (refused || !can(MEDIA_LIBRARY_PERMISSION)) return <MediaLibraryNoAccess />;
+  return <MediaLibraryContent onRefused={() => setRefused(true)} />;
+}
+
+function MediaLibraryNoAccess() {
+  const { t } = useTranslation('media');
+  return (
+    <div className="space-y-5 animate-fade-in">
+      <PageHeader
+        title={t('page.title')}
+        description={t('page.description')}
+        shortDescription={t('page.descriptionShort')}
+      />
+      <EmptyState icon={Lock} title={t('noAccess.title')} description={t('noAccess.body')} />
+    </div>
+  );
+}
+
+function MediaLibraryContent({ onRefused }: { onRefused: () => void }) {
   const { t } = useTranslation(['media', 'common']);
   const isMobile = useIsMobile();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -407,10 +445,14 @@ export function MediaLibrary() {
         setDetailCache((prev) => ({ ...prev, ...map }));
       }
     } catch (err) {
+      if (isTeamPermissionError(err, MEDIA_LIBRARY_PERMISSION)) {
+        onRefused();
+        return;
+      }
       setError(getApiErrorMessage(err));
       setIsLoading(false);
     }
-  }, [page, search, kind, provider, sortBy, sortOrder]);
+  }, [page, search, kind, provider, sortBy, sortOrder, onRefused]);
 
   useEffect(() => {
     load();
@@ -528,10 +570,11 @@ export function MediaLibrary() {
         const detail = await getFile(id);
         setDetailCache((prev) => ({ ...prev, [id]: detail }));
       } catch (err) {
-        toast.error(getApiErrorMessage(err));
+        if (isTeamPermissionError(err, MEDIA_LIBRARY_PERMISSION)) onRefused();
+        else toast.error(getApiErrorMessage(err));
       }
     },
-    [detailCache],
+    [detailCache, onRefused],
   );
 
   const handleRename = useCallback(async (id: string, name: string) => {
@@ -545,9 +588,10 @@ export function MediaLibrary() {
       );
       toast.success(t('inspector.renamed'));
     } catch (err) {
-      toast.error(getApiErrorMessage(err));
+      if (isTeamPermissionError(err, MEDIA_LIBRARY_PERMISSION)) onRefused();
+      else toast.error(getApiErrorMessage(err));
     }
-  }, [t]);
+  }, [t, onRefused]);
 
   const handleDelete = useCallback(
     async (id: string) => {
@@ -587,12 +631,14 @@ export function MediaLibrary() {
         // builds: FILE_IN_USE) — branch on the status, not the code.
         if (err instanceof ApiError && err.status === 409) {
           toast.error(t('inspector.stillInUse'));
+        } else if (isTeamPermissionError(err, MEDIA_LIBRARY_PERMISSION)) {
+          onRefused();
         } else {
           toast.error(getApiErrorMessage(err));
         }
       }
     },
-    [files, detailCache, inspectId, t],
+    [files, detailCache, inspectId, t, onRefused],
   );
 
   // ─── Render ─────────────────────────────────────────────────────────────────

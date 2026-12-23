@@ -1,9 +1,13 @@
 import { PHONE_FIELDS } from '@/components/agency-settings/phoneFields';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
-import { useParams, Navigate } from 'react-router-dom';
+import { useParams, Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { LogOut } from 'lucide-react';
+import { ArrowLeftRight, LogOut } from 'lucide-react';
+import { useCanSwitchWorkspace } from '@/hooks/useCanSwitchWorkspace';
+import { useTeamContext, WORKSPACES_PATH } from '@/store/teamContext.store';
+import { canOpen } from '@/config/navigation';
+import { TeamSeatSettings } from '@/components/team/TeamSeatSettings';
 import { LogoutConfirmDialog } from '@/components/auth/LogoutConfirmDialog';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { ProfileSettings } from '@/components/agency-settings/ProfileSettings';
@@ -36,6 +40,13 @@ export function Account() {
   const { tab } = useParams<{ tab: string }>();
   const isMobile = useIsMobile();
   const [logoutOpen, setLogoutOpen] = useState(false);
+  const navigate = useNavigate();
+  // Team accounts: offered only to someone with more than one agency workspace.
+  const canSwitchWorkspace = useCanSwitchWorkspace();
+  // Team accounts: a member swipes only between the tabs they may open, and
+  // their Profile is their own seat — the agency's profile is the owner's.
+  const { isOwner, can } = useTeamContext();
+  const tabs = VALID_TABS.filter((name) => canOpen(`/dashboard/account/${name}`, can));
 
   // Legacy aliases — the business identity moved to the Store (magazin) tab and
   // coverage/HQ addresses became "Locations". Keep old links/bookmarks working.
@@ -48,7 +59,7 @@ export function Account() {
 
   return (
     <TabSwipeArea
-      tabs={VALID_TABS}
+      tabs={tabs}
       active={activeTab}
       toPath={(next) => `/dashboard/account/${next}`}
       className={cn('space-y-6 animate-fade-in', PHONE_FIELDS)}
@@ -68,6 +79,16 @@ export function Account() {
         actionItems={
           isMobile && activeTab === 'profile'
             ? [
+                ...(canSwitchWorkspace
+                  ? [
+                      {
+                        id: 'switch-workspace',
+                        label: t('nav:header.switchWorkspace'),
+                        icon: ArrowLeftRight,
+                        onSelect: () => navigate(WORKSPACES_PATH),
+                      },
+                    ]
+                  : []),
                 {
                   id: 'logout',
                   label: t('nav:header.logout'),
@@ -82,7 +103,7 @@ export function Account() {
 
       <LogoutConfirmDialog open={logoutOpen} onOpenChange={setLogoutOpen} />
 
-      {activeTab === 'profile' && <ProfileSettings />}
+      {activeTab === 'profile' && (isOwner ? <ProfileSettings /> : <TeamSeatSettings />)}
       {activeTab === 'store' && <MagazinSettings />}
       {activeTab === 'locations' && <LocationsSettings />}
       {activeTab === 'verification' && <VerificationSettings />}
@@ -93,7 +114,8 @@ export function Account() {
           <EarningsPayoutCard />
           <EarningsAdjustmentsCard />
           <DamageClaimsCard />
-          <PayoutSettings />
+          {/* Where the money goes is the owner's alone (payout setup, D-5). */}
+          {isOwner && <PayoutSettings />}
         </div>
       )}
       {activeTab === 'referrals' && <ReferralProgram />}

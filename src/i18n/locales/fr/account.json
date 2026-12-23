@@ -613,6 +613,11 @@
           "title_one": "{{count}} demande de stock est en attente",
           "title_other": "{{count}} demandes de stock sont en attente",
           "action": "Répondez-y ou retirez-les."
+        },
+        "team_members": {
+          "title_one": "{{count}} membre d'équipe ou invitation reste en place",
+          "title_other": "{{count}} membres d'équipe ou invitations restent en place",
+          "action": "Retirez les membres de votre équipe et révoquez les invitations en attente."
         }
       }
     },

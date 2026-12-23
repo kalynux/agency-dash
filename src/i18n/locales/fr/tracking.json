@@ -16,7 +16,9 @@
     "open": "En direct",
     "closed": "Déconnecté",
     "error": "Erreur de connexion",
-    "errorBanner": "Impossible de joindre le service de suivi en direct. Il s'authentifie avec le cookie de votre session (même site) — si geo-tracker tourne sur un autre domaine, un jeton bearer est requis (voir env/README.md)."
+    "errorBanner": "Impossible de joindre le service de suivi en direct. Il s'authentifie avec le cookie de votre session (même site) — si geo-tracker tourne sur un autre domaine, un jeton bearer est requis (voir env/README.md).",
+    "halted": "Arrêtée",
+    "haltedHint": "La carte en direct s'est arrêtée et ne se reconnectera pas d'elle-même."
   },
   "board": {
     "truncated": "Vous avez plus d'expéditions en cours que la carte ne peut en afficher — certaines ne sont pas listées.",

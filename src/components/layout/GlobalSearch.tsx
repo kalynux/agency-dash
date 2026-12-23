@@ -9,8 +9,9 @@ import { tx, type AnyTFunction } from '@/i18n/tx';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { ShipmentStatusBadge } from '@/components/shipments/ShipmentStatusBadge';
-import { ALL_NAV, type NavChild, type NavItem } from '@/config/navigation';
-import { QUICK_ACTIONS, type QuickAction } from '@/config/quickActions';
+import { ALL_NAV, visibleNav, type NavChild, type NavItem } from '@/config/navigation';
+import { useTeamContext } from '@/store/teamContext.store';
+import { visibleQuickActions, type QuickAction } from '@/config/quickActions';
 import { shipmentsService } from '@/services/shipments.service';
 import type { ShipmentListItem } from '@/types/shipment.types';
 
@@ -48,9 +49,9 @@ interface PageEntry {
 }
 
 /** Every navigable page: leaves, and parents that have no submenu. */
-function flattenNav(t: AnyTFunction): PageEntry[] {
+function flattenNav(t: AnyTFunction, can: (permission: string) => boolean): PageEntry[] {
   const out: PageEntry[] = [];
-  for (const item of ALL_NAV) {
+  for (const item of visibleNav(ALL_NAV, can)) {
     if (item.disabled) continue;
     const parentLabel = tx(t, item.labelKey);
     if (!item.children?.length) {
@@ -186,7 +187,8 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
   const shipmentsFailed = searchingShipments && result?.q === trimmed && result.failed;
   const waitingOnShipments = searchingShipments && result?.q !== trimmed;
 
-  const pages = useMemo(() => flattenNav(t), [t]);
+  const { can } = useTeamContext();
+  const pages = useMemo(() => flattenNav(t, can), [t, can]);
   const q = fold(query);
 
   const pageHits = useMemo(
@@ -202,10 +204,10 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
 
   const actionHits = useMemo(
     () =>
-      QUICK_ACTIONS.filter(
+      visibleQuickActions(can).filter(
         (a) => score(q, tx(t, a.labelKey), tx(t, a.descriptionKey)) > 0,
       ),
-    [q, t],
+    [q, t, can],
   );
 
   const go = (path: string, state?: unknown) => {

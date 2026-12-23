@@ -1,3 +1,5 @@
+import { usePermissionGate } from '@/store/teamContext.store';
+import { PERMISSION } from '@/types/workspace.types';
 import {
   createContext,
   useContext,
@@ -54,8 +56,14 @@ export function VendorConnectionsProvider({ children }: { children: ReactNode })
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<ApiError | null>(null);
   const inFlight = useRef(false);
+  // Team accounts: a staff session without the key is never sent the request.
+  const gate = usePermissionGate(PERMISSION.vendorsManage);
 
   const refetch = useCallback(async () => {
+    if (gate !== 'yes') {
+      if (gate === 'no') setIsLoading(false);
+      return;
+    }
     if (inFlight.current) return;
     inFlight.current = true;
     setIsLoading(true);
@@ -76,16 +84,17 @@ export function VendorConnectionsProvider({ children }: { children: ReactNode })
       setIsLoading(false);
       inFlight.current = false;
     }
-  }, []);
+  }, [gate]);
 
   useEffect(() => {
     refetch();
+    if (gate !== 'yes') return;
     const interval = setInterval(() => {
       if (document.visibilityState === 'hidden') return;
       refetch();
     }, POLL_INTERVAL_MS);
     return () => clearInterval(interval);
-  }, [refetch]);
+  }, [refetch, gate]);
 
   return (
     <VendorConnectionsContext.Provider value={{ pendingActionCount, isLoading, error, refetch }}>

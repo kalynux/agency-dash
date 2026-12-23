@@ -3,12 +3,13 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useForm, useWatch, Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2 } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Loader2, ShoppingBag } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { AuthError, AuthLink, AuthShell } from '@/components/auth/AuthShell';
 import { FieldLabel, FieldMessage, PasswordField } from '@/components/auth/AuthFields';
 import { BiometricOptIn, BiometricSignInButton } from '@/components/auth/BiometricSignIn';
+import { WorkspacePicker } from '@/components/auth/WorkspacePicker';
 import { PhoneInput } from '@/components/common/PhoneInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +17,12 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { authService } from '@/services/auth.service';
 import { useOnboarding } from '@/onboarding/store/onboarding.store';
 import { getApiErrorMessage } from '@/lib/errors';
+import { signedOutError } from '@/lib/roleClosure';
+import { handoffAppKey, openHandoff } from '@/lib/handoff';
+import { openExternal } from '@/platform/browser';
+import { MAIN_SITE_LINKS, mainSiteLoginUrl } from '@/config/mainSite';
+import { signInRefusalOf } from '@/types/api';
+import type { Handoff, SignInResult, Workspace } from '@/types/workspace.types';
 import {
   OUTCOME_MESSAGE,
   biometricSignInStatus,
@@ -42,6 +49,20 @@ const LOGIN_ERROR_OVERRIDES: Record<string, string> = {
 };
 
 /**
+ * A pending `choose_workspace` step. The ticket lasts `ticketExpiresIn` seconds
+ * and works once; `expiresAt` lets a pick made too late go straight back to the
+ * form instead of spending a request to be told so.
+ */
+interface WorkspaceChoice {
+  ticket: string;
+  expiresAt: number;
+  workspaces: Workspace[];
+}
+
+/** A little under the server's clock, so a pick at the last second is not refused. */
+const TICKET_MARGIN_MS = 5_000;
+
+/**
  * Sign in to the agency dashboard.
  *
  * Until now this screen redirected to the main Wi-Mall site, because the
@@ -50,9 +71,10 @@ const LOGIN_ERROR_OVERRIDES: Record<string, string> = {
  * build gets it too. Registration and password reset are its siblings
  * (`/register`, `/forgot-password`).
  *
- * `role: 'agency'` is fixed by `authService.login`: this is the agency
- * dashboard, and letting the server resolve whichever role it found first would
- * sign a multi-role account into the wrong product.
+ * `app: 'agency'` is fixed by `authService.login` (team accounts): the server
+ * lists only agency workspaces — the person's own agency and any agency seats —
+ * and answers with the picker when there are several. A workspace of another
+ * app is handed off to that app, never signed into here.
  *
  * ── Fingerprint sign-in ──────────────────────────────────────────────────────
  *
@@ -75,6 +97,18 @@ export function Login() {
   const location = useLocation();
   const { session, adoptSession } = useOnboarding();
   const [apiError, setApiError] = useState<string | null>(null);
+  /**
+   * The refusal said there is nothing to open in this app, and where to go
+   * instead (`signInRefusalOf`): `customer_only` → the storefront (a shopper
+   * account — a former team member, O-24, or an ordinary shopper);
+   * `other_app` → the main site's sign-in, which lists every workspace and hands
+   * the person to the app that holds theirs.
+   */
+  const [elsewhere, setElsewhere] = useState<'customer_only' | 'other_app' | null>(null);
+  const [choice, setChoice] = useState<WorkspaceChoice | null>(null);
+  const [picking, setPicking] = useState<string | null>(null);
+  /** A handoff whose app the server has no address for — "open that app". */
+  const [handoffElsewhere, setHandoffElsewhere] = useState<Handoff | null>(null);
 
   /**
    * Why the session ended, when the app bounced the user here rather than the
@@ -90,10 +124,14 @@ export function Login() {
    * Resolved through the shared error catalogue, so it is the same sentence the
    * code would have produced anywhere else in the app.
    */
-  const signedOutBy = (location.state as { signedOutBy?: string } | null)?.signedOutBy;
-  const signedOutMessage = signedOutBy
-    ? getApiErrorMessage(new ApiError(401, signedOutBy, ''))
-    : null;
+  //
+  // Also how a staff session the server stopped accepting arrives — a seat
+  // suspended or removed, or the business owner suspended ("This business is
+  // unavailable right now", O-26). That session can no longer list or switch
+  // workspaces, so signing in here IS the way back to the picker, which then
+  // shows the unavailable business greyed out and the person's others open.
+  const signedOutCause = signedOutError(location.state);
+  const signedOutMessage = signedOutCause ? getApiErrorMessage(signedOutCause) : null;
 
   /** `null` until the native round trip answers — neither control renders yet. */
   const [biometry, setBiometry] = useState<BiometricSignInStatus | null>(null);
@@ -164,14 +202,94 @@ export function Login() {
     navigate(target, { replace: true });
   };
 
-  const onSubmit = async (values: LoginFormValues) => {
+  /** Phrase a refusal, and remember whether it pointed somewhere else. */
+  const showError = (err: unknown, overrides?: Record<string, string>) => {
+    setApiError(phraseSignInError(err, overrides));
+  };
+
+  /**
+   * The copy of a sign-in refusal. An unknown workspace hint is phrased as
+   * `other_app` here (and only here — the same code means something else on a
+   * personal route).
+   */
+  const phraseSignInError = (err: unknown, overrides?: Record<string, string>) => {
+    const refusal = signInRefusalOf(err);
+    setElsewhere(refusal ?? null);
+    return getApiErrorMessage(
+      err,
+      refusal
+        ? { ...overrides, AUTH_WORKSPACE_UNAVAILABLE: `errors:detailed.AUTH_WORKSPACE_UNAVAILABLE.${refusal}` }
+        : overrides,
+    );
+  };
+
+  const clearErrors = () => {
     setApiError(null);
+    setElsewhere(null);
+    setHandoffElsewhere(null);
+  };
+
+  /** Leave for the app a workspace lives in, or say which app when there is no address. */
+  const goElsewhere = async (handoff: Handoff) => {
+    setChoice(null);
+    if (await openHandoff(handoff)) {
+      toast.message(t('workspace.handoffOpening', { app: t(handoffAppKey(handoff.app)) }));
+    } else {
+      setHandoffElsewhere(handoff);
+    }
+  };
+
+  /**
+   * One of the three sign-in answers (team accounts). The password was proven
+   * in all three, so everything credential-related has already happened by the
+   * time this runs.
+   */
+  const handleResult = async (result: SignInResult) => {
+    if (result.step === 'signed_in') {
+      enterWith(result.session);
+    } else if (result.step === 'choose_workspace') {
+      setChoice({
+        ticket: result.ticket,
+        expiresAt: Date.now() + result.ticketExpiresIn * 1000 - TICKET_MARGIN_MS,
+        workspaces: result.workspaces,
+      });
+    } else {
+      await goElsewhere(result.handoff);
+    }
+  };
+
+  /**
+   * Enter the picked workspace. The ticket is spent by the attempt whatever the
+   * answer, so ANY refusal goes back to the form — retrying with the same
+   * ticket can only fail again.
+   */
+  const pickWorkspace = async (workspace: Workspace) => {
+    if (!choice || picking) return;
+    if (Date.now() >= choice.expiresAt) {
+      setChoice(null);
+      setApiError(t('workspace.expired'));
+      return;
+    }
+    clearErrors();
+    setPicking(workspace.id);
+    try {
+      await handleResult(await authService.redeemTicket(choice.ticket, workspace.id));
+    } catch (err) {
+      setChoice(null);
+      showError(err);
+    } finally {
+      setPicking(null);
+    }
+  };
+
+  const onSubmit = async (values: LoginFormValues) => {
+    clearErrors();
     // Built explicitly rather than by rest-spread, so `identifier_type` — a UI
     // concern — cannot leak onto the wire or into the Keystore.
     const credential = { identifier: values.identifier, password: values.password };
 
     try {
-      const res = await authService.login(credential);
+      const result = await authService.login(credential);
 
       // A *different* account just signed in on this phone. The biometric gate
       // proves "someone enrolled on this device", not "the person who saved
@@ -194,12 +312,12 @@ export function Login() {
         else if (outcome !== 'cancelled') toast.error(t('biometric.optInFailed'));
       }
 
-      enterWith(res.data);
+      await handleResult(result);
     } catch (err) {
       // Covers the 429 too: the credential bucket is 20/min/IP, and
       // `getApiErrorMessage` interpolates `Retry-After` into the copy. A 429 is
       // NOT a sign-out — see api.ts → classifyAuthError.
-      setApiError(getApiErrorMessage(err, LOGIN_ERROR_OVERRIDES));
+      showError(err, LOGIN_ERROR_OVERRIDES);
     }
   };
 
@@ -227,10 +345,12 @@ export function Login() {
         // `getAuthMeAgency` is the same call the cold-start path makes — which
         // also re-issues both tokens at full lifetime, sliding the 30-day
         // window forward instead of living off the token that was already there.
-        const res = unlock.credential
-          ? await authService.login(unlock.credential)
-          : await authService.getAuthMeAgency();
-        enterWith(res.data);
+        if (unlock.credential) {
+          clearErrors();
+          await handleResult(await authService.login(unlock.credential));
+        } else {
+          enterWith((await authService.getAuthMeAgency()).data);
+        }
       } catch (err) {
         // The stored credential is stale — a password changed on another device
         // revokes it — or the saved session is simply older than 30 days.
@@ -253,7 +373,7 @@ export function Login() {
           }
           return;
         }
-        setBiometricError(getApiErrorMessage(err));
+        setBiometricError(phraseSignInError(err));
       }
     } finally {
       setUnlocking(false);
@@ -274,6 +394,30 @@ export function Login() {
   const isPhone = identifierType === 'phone';
   const busy = isSubmitting || unlocking;
 
+  // The `choose_workspace` step: the password is proven, nothing is installed
+  // yet, and the ticket is the only thing in hand.
+  if (choice) {
+    return (
+      <AuthShell title={t('workspace.title')} subtitle={t('workspace.subtitle')}>
+        <WorkspacePicker
+          workspaces={choice.workspaces}
+          pending={picking}
+          onPick={(ws) => void pickWorkspace(ws)}
+        />
+        <Button
+          type="button"
+          variant="ghost"
+          className="mt-3 w-full gap-1.5 text-muted-foreground"
+          disabled={picking !== null}
+          onClick={() => setChoice(null)}
+        >
+          <ArrowLeft className="size-4 rtl:rotate-180" />
+          {t('workspace.back')}
+        </Button>
+      </AuthShell>
+    );
+  }
+
   return (
     <AuthShell
       title={t('login.title')}
@@ -290,6 +434,34 @@ export function Login() {
           faults. */}
       {!apiError && signedOutMessage && <AuthError message={signedOutMessage} />}
       <AuthError message={apiError} />
+      {handoffElsewhere && (
+        <AuthError
+          message={t('workspace.handoffNoUrl', { app: t(handoffAppKey(handoffElsewhere.app)) })}
+        />
+      )}
+      {/* Nothing to open in this app — a way to where the person's account is. */}
+      {elsewhere === 'customer_only' && (
+        <Button
+          type="button"
+          variant="outline"
+          className="mb-4 h-11 w-full"
+          onClick={() => void openExternal(MAIN_SITE_LINKS.market)}
+        >
+          <ShoppingBag className="size-4" />
+          {t('shopper.storefront')}
+        </Button>
+      )}
+      {elsewhere === 'other_app' && (
+        <Button
+          type="button"
+          variant="outline"
+          className="mb-4 h-11 w-full"
+          onClick={() => void openExternal(mainSiteLoginUrl())}
+        >
+          <ExternalLink className="size-4 rtl:-scale-x-100" />
+          {t('shopper.otherApp')}
+        </Button>
+      )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         {/* Phone or email — the server takes either in one field, but the two

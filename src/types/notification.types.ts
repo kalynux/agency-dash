@@ -52,6 +52,9 @@ export type AgencyNotificationAggregateType =
   | 'stock_request'
   | 'cod_limit'
   | 'account'
+  // `team.invitation_accepted` / `.invitation_declined` (2026-12-23, owner only):
+  // `aggregateId` is the team_members row id; the button leads to `team`.
+  | 'team'
   | (string & {});
 
 export interface AgencyNotification {
@@ -208,6 +211,12 @@ export interface RegisterDevicePayload {
   token: string;
   platform: DevicePlatform;
   userAgent?: string;
+  /**
+   * Which Wi-Mall app this token belongs to. Without it the backend rings this
+   * device for every app the person uses (vendor, agent, shop pushes too).
+   * Always `'agency'`; set by `notificationsService.registerDevice`.
+   */
+  app?: 'agency';
 }
 
 export interface RegisterDeviceResponse {

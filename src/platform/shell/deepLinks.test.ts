@@ -207,7 +207,20 @@ const VOCABULARY: ReadonlyArray<{ label: string; route: string }> = [
   { label: `tickets/${LABEL_ID}`, route: `/dashboard/tickets?open=${LABEL_ID}` },
   { label: 'plans', route: '/dashboard/account/billing' },
   { label: 'settings/storage', route: '/dashboard/media' },
+  { label: 'cod/limit', route: '/dashboard/cash/summary' },
+  { label: 'account/closure', route: '/dashboard/account/closure' },
+  // team.invitation_accepted / .invitation_declined (2026-12-23).
+  { label: 'team', route: '/dashboard/team/members' },
 ];
+
+describe('the team label next to the invitation link', () => {
+  it('leaves /team-invitation alone — it is a page, not the `team` label', () => {
+    expect(routeFromUrl('https://agency.wi-mall.com/team-invitation?token=abc')).toBe(
+      '/team-invitation?token=abc',
+    );
+    expect(routeFromUrl('https://agency.wi-mall.com/team-invitation')).toBe('/team-invitation');
+  });
+});
 
 describe.each(VOCABULARY)('deep-link label "$label"', ({ label, route }) => {
   it('resolves from a push payload', () => {
@@ -230,7 +243,7 @@ describe.each(VOCABULARY)('deep-link label "$label"', ({ label, route }) => {
 describe('the vocabulary is closed', () => {
   it('covers every label in api-doc/notifications/deep-links.md § Agency', () => {
     // Guards the table above against drifting out of sync with the contract:
-    // eight labels, and adding one is a backend PR that lands with a doc row.
-    expect(VOCABULARY).toHaveLength(8);
+    // eleven labels, and adding one is a backend PR that lands with a doc row.
+    expect(VOCABULARY).toHaveLength(11);
   });
 });

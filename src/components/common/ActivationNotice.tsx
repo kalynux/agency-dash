@@ -33,6 +33,7 @@
 // put it there. Offering the code to them would be a lie, so
 // `awaitingActivation` is what this reads, never `!activated`.
 
+import { useTeamContext } from '@/store/teamContext.store';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, CheckCircle2, Circle, ShieldAlert } from 'lucide-react';
@@ -61,8 +62,10 @@ export interface ActivationNoticeProps {
 export function ActivationNotice({ variant = 'dashboard' }: ActivationNoticeProps) {
   const { t } = useTranslation('account');
   const { awaitingActivation, phoneVerified, nameSet } = useAccountStanding();
+  // Activating the account (a proved phone, a name) is the owner's to do.
+  const { isOwner } = useTeamContext();
 
-  if (!awaitingActivation) return null;
+  if (!awaitingActivation || !isOwner) return null;
 
   // Both fundamentals in place and still pending: the backend promotes on the
   // phone proof and on every profile save, so this is a session older than

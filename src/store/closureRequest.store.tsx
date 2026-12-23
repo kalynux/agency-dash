@@ -1,3 +1,5 @@
+import { usePermissionGate } from '@/store/teamContext.store';
+import { OWNER_ONLY } from '@/types/workspace.types';
 import {
   createContext,
   useCallback,
@@ -43,8 +45,15 @@ export function ClosureRequestProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<ApiError | null>(null);
   const inFlight = useRef(false);
   const { unreadCount } = useNotifications();
+  // Closing the agency is the owner's alone (`business.close`): a staff
+  // session is never asked, and so never shown the banner.
+  const gate = usePermissionGate(OWNER_ONLY);
 
   const refetch = useCallback(async () => {
+    if (gate !== 'yes') {
+      if (gate === 'no') setIsLoading(false);
+      return;
+    }
     if (inFlight.current) return;
     inFlight.current = true;
     setIsLoading(true);
@@ -58,7 +67,7 @@ export function ClosureRequestProvider({ children }: { children: ReactNode }) {
       setIsLoading(false);
       inFlight.current = false;
     }
-  }, []);
+  }, [gate]);
 
   useEffect(() => {
     void refetch();

@@ -164,7 +164,9 @@
       "uploaded": "Téléversé",
       "after": "Après le",
       "before": "Avant le"
-    }
+    },
+    "uploadOnly": "Vous n'avez pas accès à la médiathèque. Téléversez plutôt un nouveau fichier.",
+    "uploadOnlyEmpty": "Les fichiers téléversés ici apparaissent ci-dessous, prêts à être choisis."
   },
   "source": {
     "title": "Ajouter un fichier",
@@ -188,5 +190,9 @@
     "body": "Ce fichier est intact, mais votre forfait est plein : il ne peut pas être affiché pour le moment.",
     "action": "Gérer votre forfait",
     "short": "Masqué — limite de stockage atteinte"
+  },
+  "noAccess": {
+    "title": "Vous n'avez pas accès",
+    "body": "La médiathèque est réservée aux membres de l'équipe qui peuvent modifier le profil de l'entreprise. Demandez au propriétaire de l'agence si vous en avez besoin. Vous pouvez toujours téléverser des fichiers là où votre travail l'exige."
   }
 }

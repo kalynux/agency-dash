@@ -79,5 +79,11 @@
     "lifetimeHint": "Tous les versements jamais payés à votre agence, quelle que soit la période.",
     "manage": "Paramètres de versement"
   },
-  "empty": "Rien n'a été crédité, livré ni encaissé sur cette période."
+  "empty": "Rien n'a été crédité, livré ni encaissé sur cette période.",
+  "activityView": {
+    "note": "Vos rôles affichent l'activité de livraison. Les gains et les espèces sont réservés au propriétaire et aux membres ayant accès à l'argent.",
+    "perAgentDescription": "Chaque agent ayant des livraisons créditées sur cette période.",
+    "deliveries_one": "{{count}} livraison créditée",
+    "deliveries_other": "{{count}} livraisons créditées"
+  }
 }

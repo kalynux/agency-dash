@@ -29,6 +29,7 @@ import enOverview from './locales/en/overview.json';
 import enSettings from './locales/en/settings.json';
 import enShipments from './locales/en/shipments.json';
 import enTickets from './locales/en/tickets.json';
+import enTeam from './locales/en/team.json';
 import enTracking from './locales/en/tracking.json';
 import enValidation from './locales/en/validation.json';
 import enVendors from './locales/en/vendors.json';
@@ -50,6 +51,7 @@ export const enResources = {
   overview: enOverview,
   settings: enSettings,
   shipments: enShipments,
+  team: enTeam,
   tickets: enTickets,
   tracking: enTracking,
   validation: enValidation,

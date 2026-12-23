@@ -54,7 +54,14 @@
     "ROLE_CLOSED": "Esta conta de agência foi encerrada e não pode ser reaberta.",
     "ROLE_CLOSURE_REQUEST_NOT_FOUND": "Não há nenhum pedido de encerramento pendente para esta conta.",
     "ROLE_CLOSURE_REQUEST_EXPIRED": "Este pedido de encerramento expirou ou já foi respondido.",
-    "ROLE_CLOSURE_BLOCKED": "A agência ainda não pode ser encerrada. Resolva primeiro os pontos indicados."
+    "ROLE_CLOSURE_BLOCKED": "A agência ainda não pode ser encerrada. Resolva primeiro os pontos indicados.",
+    "AUTH_WORKSPACE_UNAVAILABLE": "Não pode abrir este espaço de trabalho de momento.",
+    "AUTH_WORKSPACE_TICKET_INVALID": "Demorou demasiado ou já foi usado. Inicie sessão novamente para escolher um espaço de trabalho.",
+    "AUTH_HANDOFF_CODE_INVALID": "Esta ligação de início de sessão expirou ou já foi usada. Inicie sessão novamente.",
+    "AUTH_TEAM_SESSION_INVALID": "A sua sessão de equipa já não é válida. Inicie sessão novamente.",
+    "AUTH_TEAM_MEMBER_SUSPENDED": "O seu acesso a esta agência foi suspenso. Inicie sessão para escolher outro espaço de trabalho.",
+    "AUTH_TEAM_MEMBER_REMOVED": "Já não faz parte da equipa desta agência. Inicie sessão para escolher outro espaço de trabalho.",
+    "AUTH_TEAM_PERMISSION_FORBIDDEN": "Não tem acesso."
   },
   "detailed": {
     "SHIPMENT_REASSIGNMENT_CONFLICT": {
@@ -70,6 +77,15 @@
       "not_lower": "Cada nova taxa tem de ser inferior à taxa atual da encomenda ({{fee}}).",
       "empty": "Baixe pelo menos uma taxa, ou recuse o pedido.",
       "none_applied": "Nenhuma descida pôde ser aplicada — as encomendas podem ter sido recolhidas entretanto. Nada foi alterado."
+    },
+    "AUTH_WORKSPACE_UNAVAILABLE": {
+      "business_unavailable": "Esta empresa está indisponível de momento. Os seus outros espaços de trabalho continuam a funcionar.",
+      "customer_only": "Esta é uma conta de comprador. Para fazer compras, use o site da Wi-Mall.",
+
+      "other_app": "Os seus espaços de trabalho estão noutra aplicação Wi-Mall.",
+      "no_workspace": "Esta conta não tem nenhuma agência onde iniciar sessão.",
+      "suspended": "O seu acesso a esta agência está suspenso.",
+      "business_suspended": "Esta empresa está suspensa."
     }
   }
 }

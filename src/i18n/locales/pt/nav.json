@@ -21,7 +21,11 @@
     "vendorsConnections": "Ligações",
     "vendorsBrowse": "Diretório",
     "vendorsProducts": "Produtos",
-    "feeProposals": "Propostas de taxa"
+    "feeProposals": "Propostas de taxa",
+    "team": "Equipe",
+    "teamMembers": "Membros",
+    "teamRoles": "Funções",
+    "teamActivity": "Atividade"
   },
   "footer": {
     "account": "Conta",
@@ -79,7 +83,8 @@
       "pages": "Páginas",
       "shipments": "Envios"
     },
-    "searchShipmentsFailed": "Não foi possível pesquisar os envios neste momento."
+    "searchShipmentsFailed": "Não foi possível pesquisar os envios neste momento.",
+    "switchWorkspace": "Mudar de espaço de trabalho"
   },
   "quickActions": {
     "newTicket": {

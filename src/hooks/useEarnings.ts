@@ -4,6 +4,8 @@ import { toast } from 'sonner';
 import { earningsService } from '@/services/earnings.service';
 import { formatCurrency } from '@/lib/format';
 import { getApiErrorMessage } from '@/lib/errors';
+import { usePermissionGate } from '@/store/teamContext.store';
+import { PERMISSION } from '@/types/workspace.types';
 import type {
   EarningsBalance,
   EarningsListMeta,
@@ -20,8 +22,15 @@ export function useEarnings() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isRequesting, setIsRequesting] = useState(false);
+  // Team accounts: earnings need `money.read` — never granted by a preset, so
+  // most members are not even asked (Overview reads this hook for everyone).
+  const gate = usePermissionGate(PERMISSION.moneyRead);
 
   const refetch = useCallback(async () => {
+    if (gate !== 'yes') {
+      if (gate === 'no') setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     setLoadError(null);
     try {
@@ -39,7 +48,7 @@ export function useEarnings() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [gate]);
 
   useEffect(() => {
     refetch();

@@ -6,6 +6,7 @@ import {
   MapPin,
   type LucideIcon,
 } from 'lucide-react';
+import { canOpen } from '@/config/navigation';
 
 export type QuickActionRoute = 'tickets' | 'shipments' | 'account/payout' | 'cash/summary' | 'account/locations';
 
@@ -66,3 +67,8 @@ export const QUICK_ACTIONS: QuickAction[] = [
     route: 'account/locations',
   },
 ];
+
+/** The quick actions a session may follow — the same check as the route gate. */
+export function visibleQuickActions(can: (permission: string) => boolean): QuickAction[] {
+  return QUICK_ACTIONS.filter((action) => canOpen(`/dashboard/${action.route}`, can));
+}

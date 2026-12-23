@@ -21,7 +21,11 @@
     "vendorsConnections": "الاتصالات",
     "vendorsBrowse": "الدليل",
     "vendorsProducts": "المنتجات",
-    "feeProposals": "اقتراحات الرسوم"
+    "feeProposals": "اقتراحات الرسوم",
+    "team": "الفريق",
+    "teamMembers": "الأعضاء",
+    "teamRoles": "الأدوار",
+    "teamActivity": "النشاط"
   },
   "footer": {
     "account": "الحساب",
@@ -83,7 +87,8 @@
       "pages": "الصفحات",
       "shipments": "الشحنات"
     },
-    "searchShipmentsFailed": "تعذّر البحث في الشحنات حاليًا."
+    "searchShipmentsFailed": "تعذّر البحث في الشحنات حاليًا.",
+    "switchWorkspace": "تبديل مساحة العمل"
   },
   "quickActions": {
     "newTicket": {

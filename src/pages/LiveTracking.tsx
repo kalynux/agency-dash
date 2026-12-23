@@ -31,6 +31,7 @@ import { TrackingPanel, type SignalFilter } from '@/components/tracking/Tracking
 import { formatDistance } from '@/components/tracking/format';
 import { ShipmentStatusBadge } from '@/components/shipments/ShipmentStatusBadge';
 import { cn } from '@/lib/utils';
+import { getApiErrorMessage } from '@/lib/errors';
 import { isConclusiveRevoke } from '@/types/tracking.types';
 import type { TrackingSocketStatus } from '@/types/tracking.types';
 
@@ -64,6 +65,13 @@ const STATUS_META: Record<
   },
   error: {
     labelKey: 'connection.error',
+    className: 'text-destructive',
+    icon: WifiOff,
+  },
+  // The platform refused this session (O-26: the business owner is suspended).
+  // Terminal — see `useGeoTrackerSocket` → `haltedBy`.
+  halted: {
+    labelKey: 'connection.halted',
     className: 'text-destructive',
     icon: WifiOff,
   },
@@ -379,6 +387,19 @@ export function LiveTracking() {
               ]),
         ]}
       />
+
+      {/* Stopped for good: the platform refused this session when asked after
+          the map lost its subscriptions. The server's reason is the message —
+          for a suspended business owner, "This business is unavailable right
+          now". Nothing reconnects on its own from here. */}
+      {socket.status === 'halted' && socket.haltedBy && (
+        <Card className="border-destructive/30 bg-destructive/5">
+          <CardContent className="space-y-1 p-3 text-xs text-destructive" role="alert">
+            <p className="font-medium">{getApiErrorMessage(socket.haltedBy)}</p>
+            <p className="text-muted-foreground">{t('connection.haltedHint')}</p>
+          </CardContent>
+        </Card>
+      )}
 
       {socket.status === 'error' && (
         <Card className="border-amber-200 bg-amber-50/60">

@@ -730,7 +730,31 @@
     "ROLE_CLOSURE_REQUEST_EXPIRED": "Cette demande de fermeture a expiré ou a déjà reçu une réponse.",
     "ROLE_CLOSURE_BLOCKED": "L’agence ne peut pas encore être fermée. Réglez d’abord les points indiqués.",
     "ROLE_CLOSURE_ALREADY_PENDING": "Une demande de fermeture attend déjà pour ce compte.",
-    "ROLE_CLOSURE_ROLE_NOT_HELD": "Ce compte ne détient pas ce rôle."
+    "ROLE_CLOSURE_ROLE_NOT_HELD": "Ce compte ne détient pas ce rôle.",
+    "AUTH_WORKSPACE_UNAVAILABLE": "Vous ne pouvez pas ouvrir cet espace de travail pour le moment.",
+    "AUTH_WORKSPACE_TICKET_INVALID": "Le délai est dépassé ou le lien a déjà servi. Reconnectez-vous pour choisir un espace de travail.",
+    "AUTH_HANDOFF_CODE_INVALID": "Ce lien de connexion a expiré ou a déjà servi. Reconnectez-vous.",
+    "AUTH_TEAM_SESSION_INVALID": "Votre session d'équipe n'est plus valide. Reconnectez-vous.",
+    "AUTH_TEAM_MEMBER_SUSPENDED": "Votre accès à cette agence a été suspendu. Connectez-vous pour choisir un autre espace de travail.",
+    "AUTH_TEAM_MEMBER_REMOVED": "Vous ne faites plus partie de l'équipe de cette agence. Connectez-vous pour choisir un autre espace de travail.",
+    "AUTH_TEAM_PERMISSION_FORBIDDEN": "Vous n'avez pas accès.",
+    "TEAM_ALREADY_MEMBER": "Cette personne fait déjà partie de votre équipe, ou a déjà une invitation en attente.",
+    "TEAM_CANNOT_INVITE_SELF": "Vous ne pouvez pas vous inviter vous-même : vous êtes le propriétaire.",
+    "TEAM_WHATSAPP_INVITE_UNAVAILABLE": "Les invitations par WhatsApp ne sont pas disponibles pour le moment. Invitez par e-mail.",
+    "TEAM_INVITE_RESEND_LIMIT_REACHED": "Cette invitation a été renvoyée le nombre maximal de fois. Révoquez-la et invitez de nouveau.",
+    "TEAM_INVITE_NOT_FOUND": "Cette invitation n'est plus valide. Elle a peut-être expiré, été révoquée ou déjà été utilisée.",
+    "TEAM_INVITE_ADDRESS_MISMATCH": "Cette invitation a été envoyée à un autre compte. Connectez-vous avec l'adresse à laquelle elle a été envoyée.",
+    "TEAM_LOCATION_IN_USE": "Des membres de l'équipe sont limités à ce dépôt. Modifiez d'abord leurs emplacements.",
+    "TEAM_LOCATION_UNKNOWN": "L'un de ces dépôts n'existe plus. Actualisez et choisissez de nouveau.",
+    "TEAM_MEMBERS_REMAIN": "Votre équipe a encore des membres ou des invitations en attente. Retirez-les d'abord.",
+    "TEAM_MEMBER_NOT_FOUND": "Ce membre de l'équipe n'existe plus. Actualisez la liste.",
+    "TEAM_MEMBER_STATUS_CONFLICT": "Ce membre a changé entre-temps. Actualisez et réessayez.",
+    "TEAM_PERMISSION_OWNER_ONLY": "Seul le propriétaire peut détenir cette autorisation.",
+    "TEAM_PERMISSION_UNKNOWN": "L'une de ces autorisations n'existe pas. Actualisez et réessayez.",
+    "TEAM_ROLE_IN_USE": "Des membres ont encore ce rôle. Attribuez-leur d'abord un autre rôle.",
+    "TEAM_ROLE_NAME_TAKEN": "Vous avez déjà un rôle portant ce nom.",
+    "TEAM_ROLE_NOT_FOUND": "Ce rôle n'existe plus. Actualisez la liste.",
+    "TEAM_SEAT_LIMIT_REACHED": "La limite d'équipe de votre forfait est atteinte. Passez à un forfait supérieur ou retirez quelqu'un d'abord."
   },
   "detailed": {
     "EARNINGS_PAYOUT_BELOW_MINIMUM": {
@@ -766,6 +790,33 @@
       "not_lower": "Chaque nouveau tarif doit être inférieur aux frais actuels du colis ({{fee}}).",
       "empty": "Baissez au moins un frais, ou refusez la demande.",
       "none_applied": "Aucune des baisses n’a pu être appliquée — les colis ont peut-être été ramassés entre-temps. Rien n’a été modifié."
+    },
+    "AUTH_WORKSPACE_UNAVAILABLE": {
+      "business_unavailable": "Cette entreprise est indisponible pour le moment. Vos autres espaces de travail fonctionnent toujours.",
+      "customer_only": "Ceci est un compte acheteur. Pour faire vos achats, utilisez le site Wi-Mall.",
+
+      "other_app": "Vos espaces de travail se trouvent dans une autre application Wi-Mall.",
+      "no_workspace": "Ce compte n'a aucune agence à laquelle se connecter.",
+      "suspended": "Votre accès à cette agence est suspendu.",
+      "business_suspended": "Cette entreprise est suspendue."
+    },
+    "TEAM_SEAT_LIMIT_REACHED": {
+      "limit": "Votre forfait permet {{limit}} places d'équipe et {{used}} sont occupées. Passez à un forfait supérieur ou retirez quelqu'un d'abord."
+    },
+    "TEAM_LOCATION_IN_USE": {
+      "members": "Ces membres de l'équipe sont limités à ce dépôt : {{names}}. Modifiez d'abord leurs emplacements."
+    },
+    "TEAM_ROLE_IN_USE": {
+      "one": "1 membre a encore ce rôle. Attribuez-lui d'abord un autre rôle.",
+      "other": "{{count}} membres ont encore ce rôle. Attribuez-leur d'abord un autre rôle."
+    },
+    "TEAM_MEMBERS_REMAIN": {
+      "one": "1 membre ou invitation reste en place. Retirez-le d'abord.",
+      "other": "{{count}} membres ou invitations restent en place. Retirez-les d'abord."
+    },
+    "TEAM_INVITE_ADDRESS_MISMATCH": {
+      "sign_in_with_invited_email": "Cette invitation a été envoyée à une autre adresse e-mail. Connectez-vous avec cette adresse.",
+      "sign_in_with_invited_phone": "Cette invitation a été envoyée à un autre numéro de téléphone. Connectez-vous avec ce numéro."
     }
   },
   "categories": {

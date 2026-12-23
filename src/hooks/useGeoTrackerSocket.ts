@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { subscribeNetworkRestored } from '@/platform/network';
 import { GEO_TRACKER_WS_URL, resolveGeoTrackerToken } from '@/services/geo-tracker.service';
+import { authService } from '@/services/auth.service';
+import { ApiError } from '@/types/api';
 import {
   normalizeRevokeReason,
   revokeNeedsFreshToken,
@@ -76,6 +78,44 @@ export interface GeoTrackerErrorFrame {
  */
 const NOT_AUTHORIZED = 'TRACKING_NOT_AUTHORIZED';
 
+/**
+ * Ask the PLATFORM whether this session is still accepted, before handing
+ * geo-tracker a new handshake after `authorization_expired`.
+ *
+ * Why not just reconnect: a WebSocket handshake is checked by geo-tracker
+ * locally (same signing secret), so a token the platform now refuses still
+ * opens a socket — and the next subscription check is refused again, dropped as
+ * `authorization_expired` again, forever. The case that made this real is a
+ * suspended agency owner (O-26): every staff request, refresh and switch answers
+ * `403 AUTH_WORKSPACE_UNAVAILABLE { hint: business_unavailable }`.
+ *
+ * `GET /api/me/team-context` is the cheapest authenticated read every session
+ * may make, and it goes through the shared request path: an expired access
+ * token is refreshed on the way (so the re-handshake rides a fresh credential —
+ * the browser's cookie included), and a refusal that ends the session is acted
+ * on there (`auth:logout`, with its cause, to the sign-in / picker screen).
+ */
+async function confirmViewerSession(): Promise<void> {
+  await authService.getTeamContext();
+}
+
+/** A refusal of the session itself, as opposed to the network or a missing route. */
+function isSessionRefusal(err: unknown): err is ApiError {
+  return (
+    err instanceof ApiError &&
+    !err.isRateLimited &&
+    (err.status === 401 || err.status === 403)
+  );
+}
+
+/**
+ * Backoff for an `authorization_expired` that keeps coming back although the
+ * platform says the session is fine — a geo-tracker-side disagreement we cannot
+ * fix from here. Without it, revoke → re-handshake → revoke is a tight loop.
+ */
+const AUTH_RETRY_BASE_MS = 2000;
+const AUTH_RETRY_MAX_MS = 60_000;
+
 export interface GeoTrackerSocket {
   status: TrackingSocketStatus;
   /** Latest fix per agentId. */
@@ -102,6 +142,14 @@ export interface GeoTrackerSocket {
   revokedAt: number | null;
   /** The most recent `error` frame, or `null`. Advisory — never fatal. */
   lastError: GeoTrackerErrorFrame | null;
+  /**
+   * Why the map stopped for good (`status === 'halted'`): the platform refused
+   * this session when asked after an `authorization_expired`. Phrase it with
+   * `getApiErrorMessage` — for a suspended business owner it reads "This
+   * business is unavailable right now".
+   */
+  haltedBy: ApiError | null;
+  /** Try again, once — also after a halt. */
   reconnect: () => void;
 }
 
@@ -167,6 +215,15 @@ export function useGeoTrackerSocket(
   const [revoked, setRevoked] = useState<Map<string, TrackingRevokeReason>>(new Map());
   const [revokedAt, setRevokedAt] = useState<number | null>(null);
   const [lastError, setLastError] = useState<GeoTrackerErrorFrame | null>(null);
+  const [haltedBy, setHaltedBy] = useState<ApiError | null>(null);
+
+  /** Read by `connect` and every path into it — nothing reconnects while set. */
+  const haltedRef = useRef(false);
+  /** One session check at a time: several agents' revokes arrive together. */
+  const recheckingRef = useRef(false);
+  /** Consecutive `authorization_expired` re-handshakes; reset by a position. */
+  const authRetryRef = useRef(0);
+  const authRetryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const socketRef = useRef<WebSocket | null>(null);
   /** agentId → the destination key currently subscribed with. */
@@ -185,6 +242,8 @@ export function useGeoTrackerSocket(
   // making `connect` depend on `reconnect` — which would recreate both on every
   // render and re-run the mount effect.
   const reconnectRef = useRef<(() => void) | null>(null);
+  // Same reason, for the `authorization_expired` session check (`recheck`).
+  const recheckRef = useRef<(() => void) | null>(null);
 
   const send = (frame: Frame) => {
     const s = socketRef.current;
@@ -243,6 +302,10 @@ export function useGeoTrackerSocket(
 
   const connect = useCallback(async () => {
     if (!mountedRef.current) return;
+    // Halted: the platform refused this session. The network-restored listener,
+    // the re-handshake clock, a changed agent set and the close handler all
+    // funnel through here, so this one check is what stops every one of them.
+    if (haltedRef.current) return;
     if (desiredRef.current.length === 0) {
       setStatus('idle');
       return;
@@ -251,7 +314,7 @@ export function useGeoTrackerSocket(
     // cookie the browser forwards automatically (same-site), like fetch's
     // credentials: 'include'.
     const token = await resolveGeoTrackerToken();
-    if (!mountedRef.current) return;
+    if (!mountedRef.current || haltedRef.current) return;
 
     setStatus('connecting');
     manualCloseRef.current = false;
@@ -284,6 +347,9 @@ export function useGeoTrackerSocket(
       if (frame.type === 'location_broadcast') {
         const b = frame.payload as LocationBroadcast;
         if (!b?.agentId || !b.position) return;
+        // A position means the subscriptions work: an earlier run of
+        // `authorization_expired` revokes is over.
+        authRetryRef.current = 0;
         setFixes((prev) => ({ ...prev, [b.agentId]: { ...b, receivedAt: Date.now() } }));
         setTrails((prev) => {
           const path = prev[b.agentId] ?? [];
@@ -331,8 +397,13 @@ export function useGeoTrackerSocket(
         // jovi-mall's refresh cookie — so a new handshake with a fresh token is
         // the only cure. `resolveGeoTrackerToken()` runs inside `connect()`, so
         // reconnecting is what picks the new token up.
+        //
+        // But only once the PLATFORM has said the session is still good — see
+        // `confirmViewerSession`. A staff member cut off the map (suspended,
+        // removed, lost `tracking.view`, or a suspended business owner — O-26)
+        // gets exactly this reason, and reconnecting on it would loop forever.
         if (revokeNeedsFreshToken(reason)) {
-          reconnectRef.current?.();
+          recheckRef.current?.();
         }
       } else if (frame.type === 'error') {
         const e = (frame.payload ?? {}) as GeoTrackerErrorFrame & { agentId?: string };
@@ -364,7 +435,33 @@ export function useGeoTrackerSocket(
     };
   }, [scheduleReconnect, syncSubscriptions]);
 
+  /** Close and forget the socket for good, and say why. */
+  const halt = useCallback((cause: ApiError) => {
+    haltedRef.current = true;
+    if (reconnectTimer.current) clearTimeout(reconnectTimer.current);
+    if (authRetryTimer.current) clearTimeout(authRetryTimer.current);
+    const outgoing = socketRef.current;
+    socketRef.current = null;
+    subscribedRef.current = new Map();
+    if (outgoing) {
+      outgoing.onopen = null;
+      outgoing.onmessage = null;
+      outgoing.onerror = null;
+      outgoing.onclose = null;
+      outgoing.close();
+    }
+    if (!mountedRef.current) return;
+    setFixes({});
+    setTrails({});
+    setHaltedBy(cause);
+    setStatus('halted');
+  }, []);
+
   const reconnect = useCallback(() => {
+    // An explicit retry is allowed to leave a halt — once. If the platform still
+    // refuses, the next `authorization_expired` halts again; nothing loops.
+    haltedRef.current = false;
+    setHaltedBy(null);
     attemptRef.current = 0;
     setRevoked(new Map());
     setLastError(null);
@@ -391,6 +488,49 @@ export function useGeoTrackerSocket(
   // Publish it for the message handler (see `reconnectRef` above).
   reconnectRef.current = reconnect;
 
+  /**
+   * The `authorization_expired` path: confirm the session with the platform,
+   * then re-handshake — or halt.
+   *
+   *  - refused (401/403): halt. The API layer has already sent the person to
+   *    the sign-in / picker screen with the cause when it ends the session;
+   *    halting is what guarantees this hook does not keep trying meanwhile.
+   *  - accepted: re-handshake, immediately the first time and with a growing
+   *    delay if revokes keep arriving with no position in between.
+   *  - not reachable: the network, not a verdict — retry on the same backoff.
+   */
+  const recheck = useCallback(async () => {
+    if (recheckingRef.current || haltedRef.current || !mountedRef.current) return;
+    recheckingRef.current = true;
+    try {
+      await confirmViewerSession();
+    } catch (err) {
+      if (isSessionRefusal(err)) {
+        halt(err);
+        return;
+      }
+      // Anything else (network, 5xx, an older server without the route) is
+      // not a verdict on the session — fall through to the backoff below.
+    } finally {
+      recheckingRef.current = false;
+    }
+    if (haltedRef.current || !mountedRef.current) return;
+
+    const n = authRetryRef.current;
+    authRetryRef.current = n + 1;
+    if (n === 0) {
+      reconnect();
+      return;
+    }
+    if (authRetryTimer.current) clearTimeout(authRetryTimer.current);
+    const wait = Math.min(AUTH_RETRY_BASE_MS * 2 ** (n - 1), AUTH_RETRY_MAX_MS);
+    authRetryTimer.current = setTimeout(() => {
+      if (mountedRef.current && !haltedRef.current) reconnect();
+    }, wait);
+  }, [halt, reconnect]);
+
+  recheckRef.current = () => void recheck();
+
   // Connect on mount / when we first have agents.
   useEffect(() => {
     mountedRef.current = true;
@@ -399,6 +539,7 @@ export function useGeoTrackerSocket(
       mountedRef.current = false;
       manualCloseRef.current = true;
       if (reconnectTimer.current) clearTimeout(reconnectTimer.current);
+      if (authRetryTimer.current) clearTimeout(authRetryTimer.current);
       socketRef.current?.close();
       socketRef.current = null;
     };
@@ -428,7 +569,9 @@ export function useGeoTrackerSocket(
   useEffect(
     () =>
       subscribeNetworkRestored(() => {
-        if (!mountedRef.current || desiredRef.current.length === 0) return;
+        // A halt is a verdict, not a dropped connection — a network coming back
+        // changes nothing about it (and `reconnect` is the explicit retry).
+        if (!mountedRef.current || haltedRef.current || desiredRef.current.length === 0) return;
         if (socketRef.current?.readyState === WebSocket.OPEN) return;
         reconnect();
       }),
@@ -443,12 +586,12 @@ export function useGeoTrackerSocket(
   // restart the backoff it is halfway through.
   useEffect(() => {
     const timer = setInterval(() => {
-      if (!mountedRef.current || desiredRef.current.length === 0) return;
+      if (!mountedRef.current || haltedRef.current || desiredRef.current.length === 0) return;
       if (socketRef.current?.readyState !== WebSocket.OPEN) return;
       reconnect();
     }, REHANDSHAKE_MS);
     return () => clearInterval(timer);
   }, [reconnect]);
 
-  return { status, fixes, trails, revoked, revokedAt, lastError, reconnect };
+  return { status, fixes, trails, revoked, revokedAt, lastError, haltedBy, reconnect };
 }

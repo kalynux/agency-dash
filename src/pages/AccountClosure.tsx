@@ -35,6 +35,7 @@ import {
   Scale,
   ShieldAlert,
   Truck,
+  UsersRound,
   Wallet,
 } from 'lucide-react';
 
@@ -88,6 +89,7 @@ const BLOCKERS: Record<AgencyClosureBlockerCode, BlockerMeta> = {
   agency_stock_held: { icon: Boxes, path: '/dashboard/inventory/stock' },
   storage_invoices_open: { icon: FileText, path: '/dashboard/inventory/statements' },
   stock_requests_pending: { icon: ClipboardList, path: '/dashboard/inventory/requests' },
+  team_members: { icon: UsersRound, path: '/dashboard/team/members' },
 };
 
 function isKnownBlocker(code: string): code is AgencyClosureBlockerCode {

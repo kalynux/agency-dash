@@ -6,7 +6,8 @@ import { AuthError, AuthShell } from '@/components/auth/AuthShell';
 import { Button } from '@/components/ui/button';
 import { useOnboarding } from '@/onboarding/store/onboarding.store';
 import { getApiErrorMessage } from '@/lib/errors';
-import { ApiError } from '@/types/api';
+import { signedOutError } from '@/lib/roleClosure';
+import { MAIN_SITE_LINKS } from '@/config/mainSite';
 
 /**
  * Where `/login` lands **in the browser** — the native app keeps the in-app
@@ -15,24 +16,22 @@ import { ApiError } from '@/types/api';
  * On the web, signing in belongs to the main Wi-Mall site, so a signed-out
  * visitor (explicit logout, expired session, or a guard bounce) is offered a
  * way back there instead of a credentials form.
+ *
+ * It is also the web's way back to the workspace picker: a staff session the
+ * server stopped accepting (seat suspended or removed, business owner suspended
+ * — O-26) lands here with that cause, and the main site's sign-in lists every
+ * workspace, the unavailable one greyed out.
  */
-const MAIN_SITE_LINKS = {
-  login: 'https://wi-mall.com/fr/login?role=agency',
-  home: 'https://wi-mall.com',
-  market: 'https://wi-mall.com/fr/shop',
-} as const;
-
 export function SignedOut() {
   const { t } = useTranslation('auth');
   const location = useLocation();
   const { session } = useOnboarding();
 
   // Same cause `Login` shows — `AUTH_PASSWORD_CHANGED` and friends are worth
-  // saying even when there is no form to retry with.
-  const signedOutBy = (location.state as { signedOutBy?: string } | null)?.signedOutBy;
-  const signedOutMessage = signedOutBy
-    ? getApiErrorMessage(new ApiError(401, signedOutBy, ''))
-    : null;
+  // saying even when there is no form to retry with. The hint rides along so
+  // "this business is unavailable right now" reads as itself.
+  const cause = signedOutError(location.state);
+  const signedOutMessage = cause ? getApiErrorMessage(cause) : null;
 
   // Still signed in (a back-navigation to /login) — nothing to do here.
   if (session) {

@@ -25,7 +25,9 @@ export type AgencyClosureBlockerCode =
   | 'earnings_allocations_held'
   | 'agency_stock_held'
   | 'storage_invoices_open'
-  | 'stock_requests_pending';
+  | 'stock_requests_pending'
+  // Team accounts: every member removed and every invitation revoked first.
+  | 'team_members';
 
 export interface RoleClosureBlocker {
   code: AgencyClosureBlockerCode | (string & {});

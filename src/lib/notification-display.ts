@@ -11,6 +11,7 @@ import {
   Gauge,
   Receipt,
   ShieldAlert,
+  UsersRound,
   type LucideIcon,
 } from 'lucide-react';
 import type { AgencyNotificationAction } from '@/types/notification.types';
@@ -77,6 +78,8 @@ export function notificationVisual(type: string): NotificationVisual {
   if (type.startsWith('connection')) return { icon: Handshake, dot: 'bg-indigo-500', chip: 'bg-indigo-100 text-indigo-600' };
   if (type.startsWith('payout')) return { icon: Wallet, dot: 'bg-green-500', chip: 'bg-green-100 text-green-600' };
   if (type.startsWith('cod')) return { icon: Banknote, dot: 'bg-amber-500', chip: 'bg-amber-100 text-amber-600' };
+  // TEAM (2026-12-23) — an invitation was accepted or declined. The Team menu's icon.
+  if (type.startsWith('team.')) return { icon: UsersRound, dot: 'bg-sky-500', chip: 'bg-sky-100 text-sky-600' };
   return { icon: Bell, dot: 'bg-gray-500', chip: 'bg-gray-100 text-gray-600' };
 }
 
@@ -84,7 +87,7 @@ export function notificationVisual(type: string): NotificationVisual {
 //
 // The backend does not know this app's routes and will never try to. It sends a
 // short LABEL — `shipments/665f…`, `plans` — and we decide which of our screens
-// that means. The vocabulary is a CLOSED SET of ten, written down in
+// that means. The vocabulary is a CLOSED SET of eleven, written down in
 // api-doc/notifications/deep-links.md § Agency, and pinned on the backend by
 // `npm run test:notification-deeplinks`.
 //
@@ -102,7 +105,7 @@ export function notificationVisual(type: string): NotificationVisual {
 // backend add one before we ship a case for it — the worst outcome is a
 // notification that does not navigate, in an app that has not been rebuilt yet.
 
-/** The ten labels this dashboard understands. Ids are stripped before lookup. */
+/** The eleven labels this dashboard understands. Ids are stripped before lookup. */
 const DEEP_LINK_ROUTES: Record<string, (id: string | null) => string> = {
   // The record screens. Each opens its sheet through the `?open=` convention
   // the stock-request inbox established.
@@ -131,6 +134,10 @@ const DEEP_LINK_ROUTES: Record<string, (id: string | null) => string> = {
   // first; without this entry `cod/limit` would split into `cod` + id `limit`
   // and resolve to nothing.
   'cod/limit': () => '/dashboard/cash/summary',
+  // `team.invitation_accepted` / `.invitation_declined` (team accounts,
+  // 2026-12-23) — owner-only. Members is where the new member and the pending
+  // invitations are. Idless: `aggregateId` (the team_members row) is not in it.
+  team: () => '/dashboard/team/members',
 };
 
 /**

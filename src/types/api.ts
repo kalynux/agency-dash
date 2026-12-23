@@ -583,7 +583,80 @@ export const TERMINAL_AUTH_CODES: ReadonlySet<string> = new Set([
   // Raised by any request and by the refresh itself; re-authenticating as an
   // agency cannot work. See api-doc/me/role-closure.md § After the closure.
   'AUTH_ROLE_CLOSED',
+  // Team accounts — a STAFF session whose seat is gone. Refused on every route
+  // and at refresh from the next request on; "never retry" by contract. The way
+  // back is the workspace picker, which this app reaches by signing in again
+  // (the session itself can no longer list or switch workspaces).
+  // See api-doc/auth/workspaces.md § Staff sessions.
+  'AUTH_TEAM_MEMBER_SUSPENDED',
+  'AUTH_TEAM_MEMBER_REMOVED',
+  'AUTH_TEAM_SESSION_INVALID',
 ]);
+
+/** The code of every workspace refusal; what it means is in `details.hint`. */
+export const WORKSPACE_UNAVAILABLE_CODE = 'AUTH_WORKSPACE_UNAVAILABLE';
+
+/**
+ * `details.hint` values of `AUTH_WORKSPACE_UNAVAILABLE` that are a verdict on the
+ * SESSION, not on one request.
+ *
+ * `business_unavailable` (O-26): an administrator suspended the business owner's
+ * personal account, and every request, refresh and switch of every staff session
+ * of that business answers it until the owner is reinstated. Treat it like a
+ * terminal code — but the way back is the workspace picker, where the person's
+ * other workspaces still work.
+ *
+ * Deliberately NOT every hint: `team_workspace_required` and
+ * `own_workspace_required` answer one personal route from the wrong kind of
+ * session and must never end it.
+ */
+const SESSION_ENDING_WORKSPACE_HINTS: ReadonlySet<string> = new Set(['business_unavailable']);
+
+/** `details.hint` of a workspace refusal, when it carries a string one. */
+export function workspaceHintOf(err: { code: string; details?: unknown }): string | undefined {
+  if (err.code !== WORKSPACE_UNAVAILABLE_CODE) return undefined;
+  const d = err.details;
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return undefined;
+  const hint = (d as { hint?: unknown }).hint;
+  return typeof hint === 'string' ? hint : undefined;
+}
+
+/**
+ * Hints that mean something other than "nothing here for you" — every other one
+ * on a sign-in refusal is read as `other_app` (backend, 2026-12-23: "treat an
+ * unknown hint like other_app").
+ */
+const NOT_ELSEWHERE_HINTS: ReadonlySet<string> = new Set([
+  'business_unavailable',
+  'no_workspace',
+  'suspended',
+  'business_suspended',
+  'team_workspace_required',
+  'own_workspace_required',
+]);
+
+/**
+ * Why a SIGN-IN was refused with nothing to open in this app, when that is the
+ * reason (api-doc/auth/workspaces.md § Errors):
+ *   customer_only — the person's only account is a shopper one (a former team
+ *                   member, O-24, or an ordinary shopper) → the website;
+ *   other_app     — their workspaces are in another Wi-Mall app (the vendor
+ *                   dashboard, the agent app), or a hint this build doesn't know.
+ * Only for sign-in answers: the same code on a personal route means something else.
+ */
+export function signInRefusalOf(err: unknown): 'customer_only' | 'other_app' | undefined {
+  if (!(err instanceof ApiError)) return undefined;
+  const hint = workspaceHintOf(err);
+  if (hint === undefined) return undefined;
+  if (hint === 'customer_only') return 'customer_only';
+  return NOT_ELSEWHERE_HINTS.has(hint) ? undefined : 'other_app';
+}
+
+/** True for a workspace refusal that ends the session it arrived on (see above). */
+export function isSessionEndingWorkspaceRefusal(err: { code: string; details?: unknown }): boolean {
+  const hint = workspaceHintOf(err);
+  return hint !== undefined && SESSION_ENDING_WORKSPACE_HINTS.has(hint);
+}
 
 export class ApiError extends Error {
   readonly status: number;

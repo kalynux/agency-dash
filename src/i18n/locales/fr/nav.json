@@ -26,7 +26,11 @@
     "vendorsBrowse": "Annuaire",
     "inventoryStatements": "Relevés de stockage",
     "vendorsProducts": "Produits",
-    "feeProposals": "Propositions de frais"
+    "feeProposals": "Propositions de frais",
+    "team": "Équipe",
+    "teamMembers": "Membres",
+    "teamRoles": "Rôles",
+    "teamActivity": "Activité"
   },
   "footer": {
     "account": "Compte",
@@ -86,7 +90,8 @@
       "pages": "Pages",
       "shipments": "Expéditions"
     },
-    "searchShipmentsFailed": "Impossible de rechercher les expéditions pour le moment."
+    "searchShipmentsFailed": "Impossible de rechercher les expéditions pour le moment.",
+    "switchWorkspace": "Changer d'espace de travail"
   },
   "quickActions": {
     "newTicket": {

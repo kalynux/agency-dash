@@ -25,6 +25,7 @@
  *   media        media library
  *   account      account tabs: profile, security, preferences, payout, billing
  *   settings     agency settings tabs: store, locations, policies, notifications
+ *   team         team accounts: members, roles, activity, invitation page, a staff seat
  */
 
 export const NAMESPACES = [
@@ -48,6 +49,7 @@ export const NAMESPACES = [
   'media',
   'account',
   'settings',
+  'team',
 ] as const;
 
 export type Namespace = (typeof NAMESPACES)[number];

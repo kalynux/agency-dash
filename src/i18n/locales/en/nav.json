@@ -26,7 +26,11 @@
     "vendorsBrowse": "Browse",
     "inventoryStatements": "Storage statements",
     "vendorsProducts": "Products",
-    "feeProposals": "Fee proposals"
+    "feeProposals": "Fee proposals",
+    "team": "Team",
+    "teamMembers": "Members",
+    "teamRoles": "Roles",
+    "teamActivity": "Activity"
   },
   "footer": {
     "account": "Account",
@@ -85,7 +89,8 @@
       "pages": "Pages",
       "shipments": "Shipments"
     },
-    "searchShipmentsFailed": "Shipments couldn't be searched right now."
+    "searchShipmentsFailed": "Shipments couldn't be searched right now.",
+    "switchWorkspace": "Switch workspace"
   },
   "quickActions": {
     "newTicket": {

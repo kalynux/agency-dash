@@ -1,4 +1,10 @@
-import { ApiError, REFRESHABLE_AUTH_CODE, TERMINAL_AUTH_CODES } from '@/types/api';
+import {
+    ApiError,
+    REFRESHABLE_AUTH_CODE,
+    TERMINAL_AUTH_CODES,
+    isSessionEndingWorkspaceRefusal,
+    workspaceHintOf,
+} from '@/types/api';
 import { authStrategy } from '@/platform/auth/strategy';
 import { refreshSession } from '@/platform/auth/refreshScheduler';
 import { BASE_URL, buildApiError } from './http';
@@ -111,6 +117,11 @@ export type AuthAction = 'refresh' | 'signOut' | 'propagate';
 const SESSIONLESS_PATHS: ReadonlySet<string> = new Set([
     authStrategy.paths.login,
     authStrategy.paths.register,
+    // Team accounts: the ticket / handoff code is the credential, so a refusal
+    // here (a spent ticket, a suspended seat) is about that secret — never about
+    // a session this device may already hold.
+    authStrategy.paths.workspace,
+    authStrategy.paths.handoffRedeem,
     '/auth/forgot-password',
     '/auth/reset-password',
 ]);
@@ -156,6 +167,12 @@ export function classifyAuthError(
     if (opts.carriesSession === false) return 'propagate';
     if (err.code === REFRESHABLE_AUTH_CODE) return 'refresh';
     if (TERMINAL_AUTH_CODES.has(err.code)) return 'signOut';
+    // 403 AUTH_WORKSPACE_UNAVAILABLE { hint: business_unavailable } — the
+    // business owner is suspended (O-26), so every request of this staff session
+    // answers it. Only that hint: the same code on a personal route
+    // (`team_workspace_required`, …) is about one request. The cause, hint
+    // included, rides the `auth:logout` event to the picker / sign-in screen.
+    if (isSessionEndingWorkspaceRefusal(err)) return 'signOut';
     // Checked before the 401 default: a rate-limited client still has a valid
     // session and signing it out would punish the user for the ceiling.
     if (err.isRateLimited) return 'propagate';
@@ -181,7 +198,9 @@ async function hardLogout(cause?: ApiError): Promise<void> {
     }
     window.dispatchEvent(
         new CustomEvent('auth:logout', {
-            detail: cause ? { code: cause.code, message: cause.message } : undefined,
+            detail: cause
+                ? { code: cause.code, message: cause.message, hint: workspaceHintOf(cause) }
+                : undefined,
         }),
     );
 }
@@ -336,11 +355,25 @@ async function fetchResilient(url: string, init: RequestInit): Promise<Response>
  */
 type ResponseKind = 'json' | 'blob';
 
+/**
+ * `keepSession`: a refusal is this request's answer, never a sign-out. An
+ * expired access token is still refreshed and the request replayed; but where
+ * the default would end the session (a 401 that is not an expiry, a refresh
+ * that fails), the error is thrown to the caller and `auth:logout` is NOT
+ * dispatched. For a public page that merely *tries* a session — the team
+ * invitation's "accept", whose visitor may well not be signed in to this app —
+ * where the global sign-out would pull them off the page to `/login`.
+ */
+interface RequestOptions {
+    keepSession?: boolean;
+}
+
 async function request<T>(
     path: string,
     init: RequestInit = {},
     isRetry = false,
     kind: ResponseKind = 'json',
+    options: RequestOptions = {},
 ): Promise<T> {
     const url = `${BASE_URL}${path}`;
 
@@ -373,11 +406,13 @@ async function request<T>(
         // it was made with is seconds old. Refreshing again would loop.
         if (action === 'refresh' && isRetry) action = 'signOut';
 
+        if (action === 'signOut' && options.keepSession) throw err;
+
         if (action === 'signOut') {
             // Refused a credential we have since replaced — see "Credential
             // replacement" above. Once only: a replay refused again is a verdict.
             if (!isRetry && (await credentialReplacedSince(authHeaders))) {
-                return request<T>(path, init, true, kind);
+                return request<T>(path, init, true, kind, options);
             }
             flushQueue(err);
             await hardLogout(err);
@@ -390,7 +425,7 @@ async function request<T>(
                 return new Promise<T>((resolve, reject) => {
                     pendingQueue.push({
                         resolve: () =>
-                            request<T>(path, init, true, kind).then(resolve).catch(reject),
+                            request<T>(path, init, true, kind, options).then(resolve).catch(reject),
                         reject,
                     });
                 });
@@ -409,7 +444,7 @@ async function request<T>(
                 isRefreshing = false;
                 refreshBlockedBy = null;
                 flushQueue(); // resolve all queued requests
-                return request<T>(path, init, true, kind); // retry original
+                return request<T>(path, init, true, kind, options); // retry original
             } catch (refreshErr) {
                 isRefreshing = false;
                 const apiErr =
@@ -429,7 +464,7 @@ async function request<T>(
                     throw apiErr;
                 }
 
-                await hardLogout(apiErr);
+                if (!options.keepSession) await hardLogout(apiErr);
                 throw apiErr;
             }
         }
@@ -452,11 +487,18 @@ export const api = {
         return request<T>(path, { method: 'GET' });
     },
 
-    post<T>(path: string, body?: unknown): Promise<T> {
-        return request<T>(path, {
-            method: 'POST',
-            body: body !== undefined ? JSON.stringify(body) : undefined,
-        });
+    /** `options.keepSession` — see {@link RequestOptions}. */
+    post<T>(path: string, body?: unknown, options?: RequestOptions): Promise<T> {
+        return request<T>(
+            path,
+            {
+                method: 'POST',
+                body: body !== undefined ? JSON.stringify(body) : undefined,
+            },
+            false,
+            'json',
+            options,
+        );
     },
 
     /** Multipart POST (file uploads). Pass a FormData; the browser sets the boundary. */

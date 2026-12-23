@@ -1,0 +1,346 @@
+{
+  "noAccess": {
+    "title": "Vous n'avez pas accès",
+    "body": "Vos rôles dans cette équipe ne couvrent pas cette page. Demandez au propriétaire de l'agence si vous en avez besoin."
+  },
+  "tabs": {
+    "members": {
+      "description": "Invitez des personnes à travailler dans votre agence, et choisissez ce que chacune peut faire et où.",
+      "short": "Qui travaille dans votre agence."
+    },
+    "roles": {
+      "description": "Les rôles prêts à l'emploi, et ceux que vous composez avec les autorisations de votre choix.",
+      "short": "Ce que chaque rôle permet."
+    },
+    "activity": {
+      "description": "Ce que votre équipe a fait ces 90 derniers jours, et ce qui a été refusé.",
+      "short": "Qui a fait quoi."
+    }
+  },
+  "seats": {
+    "used": "{{used}} places sur {{limit}} occupées",
+    "none": "Votre forfait n'inclut aucune place d'équipe",
+    "noneHint": "Passez à un forfait supérieur pour inviter des personnes dans votre agence.",
+    "fullHint": "Toutes les places sont prises. Passez à un forfait supérieur ou retirez quelqu'un pour inviter d'autres personnes.",
+    "hint_one": "Les invitations en attente comptent aussi : {{count}} attend d'être acceptée.",
+    "hint_other": "Les invitations en attente comptent aussi : {{count}} attendent d'être acceptées.",
+    "upgrade": "Changer de forfait"
+  },
+  "members": {
+    "invite": "Inviter",
+    "filterLabel": "Afficher",
+    "filter": {
+      "all": "Tous",
+      "active": "Actifs",
+      "invited": "Invités",
+      "suspended": "Suspendus",
+      "removed": "Anciens"
+    },
+    "status": {
+      "invited": "Invité",
+      "expired": "Expirée",
+      "active": "Actif",
+      "suspended": "Suspendu",
+      "removed": "Ancien"
+    },
+    "actionsLabel": "Actions sur le membre",
+    "actions": {
+      "edit": "Modifier l'accès",
+      "resend": "Renvoyer l'invitation",
+      "resendExpiredHint": "Envoie un nouveau lien, valable 7 jours de plus.",
+      "revoke": "Révoquer l'invitation",
+      "suspend": "Suspendre",
+      "reinstate": "Rétablir",
+      "remove": "Retirer de l'équipe"
+    },
+    "confirm": {
+      "reason": "Motif (facultatif, visible par vous seul)",
+      "suspend": {
+        "title": "Suspendre {{name}} ?",
+        "body": "{{name}} est immédiatement déconnecté de votre agence et ne peut pas revenir tant que vous ne l'avez pas rétabli. Sa place reste occupée.",
+        "action": "Suspendre",
+        "done": "{{name}} est suspendu."
+      },
+      "remove": {
+        "title": "Retirer {{name}} de votre équipe ?",
+        "body": "{{name}} perd immédiatement l'accès à votre agence et sa place est libérée. Pour le faire revenir, invitez-le de nouveau.",
+        "action": "Retirer",
+        "done": "{{name}} a été retiré de votre équipe."
+      },
+      "revoke": {
+        "title": "Révoquer l'invitation envoyée à {{name}} ?",
+        "body": "Le lien ne fonctionne plus et la place qu'il réservait est libérée.",
+        "action": "Révoquer",
+        "done": "L'invitation envoyée à {{name}} a été révoquée."
+      }
+    },
+    "suspendedBy": {
+      "plan_quota": "Suspendu parce que votre forfait compte moins de places. Passez à un forfait supérieur pour le rétablir.",
+      "admin": "Suspendu par Wi-Mall. Contactez le support pour lever la suspension."
+    },
+    "suspendedReason": {
+      "owner": "Suspendu par vous",
+      "plan_quota": "Suspendu : au-delà des places de votre forfait",
+      "admin": "Suspendu par Wi-Mall",
+      "other": "Suspendu"
+    },
+    "invitedUntil": "Invitation valable jusqu'au {{date}}",
+    "expired": "L'invitation a expiré. Renvoyez-la pour envoyer un nouveau lien.",
+    "endedOn": "A quitté l'équipe le {{date}}",
+    "joined": "Arrivé le {{date}}",
+    "allDepots": "Tous les dépôts",
+    "someDepots_one": "{{count}} dépôt",
+    "someDepots_other": "{{count}} dépôts",
+    "noChannel": "N'a connecté ni WhatsApp ni Telegram, et n'y reçoit donc aucune alerte.",
+    "emptyTitle": "Personne dans votre équipe pour l'instant",
+    "emptyBody": "Invitez les personnes qui expédient, stockent et assurent le support pour votre agence. Chacune a sa propre connexion.",
+    "emptyFiltered": "Personne ne correspond à ce filtre.",
+    "page": "Page {{page}} sur {{pages}}",
+    "resent": "Invitation renvoyée.",
+    "reinstated": "Accès rétabli."
+  },
+  "access": {
+    "inviteTitle": "Inviter dans votre équipe",
+    "inviteDescription": "La personne reçoit un lien pour rejoindre votre agence avec les rôles que vous choisissez.",
+    "editTitle": "Modifier l'accès",
+    "editDescription": "Les modifications s'appliquent à la prochaine page ouverte.",
+    "channel": "Envoyer l'invitation par",
+    "channels": {
+      "email": "E-mail",
+      "whatsapp": "WhatsApp"
+    },
+    "emailLabel": "Adresse e-mail",
+    "phoneLabel": "Numéro WhatsApp",
+    "addressHint": "La personne accepte avec cette adresse, en se connectant ou en créant un compte.",
+    "roles": "Rôles",
+    "rolesCount": "{{count}} sur {{max}} sélectionnés",
+    "accountantHint": "Le rôle Comptable n'inclut pas vos gains ni vos transactions. Pour qu'il voie l'argent, ajoutez un rôle personnalisé qui comprend « Voir les gains ».",
+    "accountantAddRole": "Ajouter « {{name}} »",
+    "accountantCreateRole": "Créer un rôle pour cela",
+    "moneyRoleName": "Lecture des gains",
+    "moneyRoleDescription": "Voit les gains et les transactions de l'agence.",
+    "depots": "Lieux de travail",
+    "depotsHint": "Les expéditions, le stock et les alertes sont limités aux dépôts choisis.",
+    "allDepots": "Tous les dépôts",
+    "someDepots": "Dépôts choisis",
+    "noDepots": "Vous n'avez pas encore de dépôt. Ajoutez-en dans Compte → Emplacements.",
+    "unnamedDepot": "Dépôt sans nom",
+    "extraTopics": "Alertes supplémentaires",
+    "extraTopicsHint": "Ses rôles lui apportent déjà les alertes liées à ce qu'il peut faire. Ajoutez-en d'autres ici.",
+    "linkNote": "Le lien d'invitation est valable 7 jours. Vous pouvez le renvoyer depuis la liste des membres.",
+    "send": "Envoyer l'invitation",
+    "save": "Enregistrer",
+    "invited": "Invitation envoyée.",
+    "deliveryFailed": "L'invitation a été créée mais n'a pas pu être remise. Essayez « Renvoyer » depuis la liste des membres.",
+    "updated": "Accès mis à jour."
+  },
+  "roles": {
+    "presetsTitle": "Rôles prêts à l'emploi",
+    "presetsDescription": "Définis par Wi-Mall. Utilisez-les tels quels, ou composez les vôtres.",
+    "customTitle": "Vos rôles",
+    "customDescription": "Composés avec les autorisations de votre choix.",
+    "customEmpty": "Aucun rôle personnalisé pour l'instant",
+    "customEmptyBody": "Composez un rôle quand aucun rôle prêt à l'emploi ne convient.",
+    "new": "Nouveau rôle",
+    "custom": "Personnalisé",
+    "financial": "Argent",
+    "actionsLabel": "Actions sur le rôle",
+    "heldBy_one": "Attribué à {{count}} membre",
+    "heldBy_other": "Attribué à {{count}} membres",
+    "inUse_one": "{{count}} membre l'a encore",
+    "inUse_other": "{{count}} membres l'ont encore",
+    "deleteTitle": "Supprimer le rôle « {{name}} » ?",
+    "deleteBody": "Plus personne ne l'a. Cette action est définitive.",
+    "deleted": "« {{name}} » a été supprimé.",
+    "editor": {
+      "newTitle": "Nouveau rôle",
+      "editTitle": "Modifier le rôle",
+      "description": "Un rôle est un ensemble d'autorisations que vous pouvez attribuer à plusieurs personnes.",
+      "name": "Nom",
+      "namePlaceholder": "ex. Répartiteur de nuit",
+      "descriptionLabel": "Description (facultative)",
+      "permissions": "Autorisations",
+      "permissionsHint": "Choisissez-en au moins une. Celles marquées Argent montrent les gains, les espèces ou la facturation.",
+      "save": "Enregistrer le rôle",
+      "created": "Rôle créé.",
+      "updated": "Rôle mis à jour."
+    }
+  },
+  "activity": {
+    "range": "Période",
+    "lastDays_one": "Dernier jour",
+    "lastDays_other": "{{count}} derniers jours",
+    "who": "Tout le monde",
+    "anyone": "Tout le monde",
+    "what": "Toutes les autorisations",
+    "anyPermission": "Toutes les autorisations",
+    "ownerOnly": "Changements d'équipe",
+    "empty": "Rien sur cette période",
+    "emptyBody": "Ce que fait votre équipe dans le tableau de bord apparaît ici.",
+    "more": "Afficher plus",
+    "actor": {
+      "owner": "Vous",
+      "member": "Un membre de l'équipe",
+      "admin": "Wi-Mall ({{name}})",
+      "system": "Wi-Mall"
+    },
+    "outcome": {
+      "success": "Effectué",
+      "refused": "Refusé",
+      "failed": "Échoué"
+    },
+    "events": {
+      "invited": "a invité {{name}}",
+      "invite_resent": "a renvoyé l'invitation à {{name}}",
+      "invite_revoked": "a révoqué l'invitation de {{name}}",
+      "invite_declined": "{{name}} a refusé l'invitation",
+      "accepted": "{{name}} a rejoint l'équipe",
+      "roles_changed": "a modifié les rôles de {{name}}",
+      "scope_changed": "a modifié les dépôts de {{name}}",
+      "topics_changed": "a modifié les alertes de {{name}}",
+      "suspended": "a suspendu {{name}}",
+      "reinstated": "a rétabli {{name}}",
+      "removed": "a retiré {{name}} de l'équipe",
+      "left": "{{name}} a quitté l'équipe",
+      "quota_suspended": "a suspendu {{name}} : au-delà des places du forfait",
+      "quota_restored": "a rétabli {{name}} : une place s'est libérée",
+      "role_created": "a créé un rôle personnalisé",
+      "role_updated": "a modifié un rôle personnalisé",
+      "role_deleted": "a supprimé un rôle personnalisé"
+    }
+  },
+  "permissions": {
+    "shipments": {
+      "read": { "label": "Voir les expéditions", "description": "Voir les expéditions, les régions et les propositions de frais de livraison." },
+      "dispatch": { "label": "Répartir les expéditions", "description": "Attribuer des agents, modifier les frais et agir sur les expéditions." }
+    },
+    "tracking": {
+      "view": { "label": "Carte en direct", "description": "Suivre les agents et les expéditions sur la carte en direct." }
+    },
+    "agents": {
+      "read": { "label": "Voir les agents", "description": "Voir les agents sous contrat et leur historique." },
+      "manage": { "label": "Gérer les agents", "description": "Trouver des agents, proposer et mettre fin à des contrats." }
+    },
+    "inventory": {
+      "manage": { "label": "Gérer le stock", "description": "Réceptionner, compter et déplacer le stock ; répondre aux demandes de stock." }
+    },
+    "vendors": {
+      "manage": { "label": "Gérer les vendeurs", "description": "Connexions vendeurs, leurs produits et les relevés de stockage." }
+    },
+    "magazin": {
+      "edit": { "label": "Modifier le profil de l'agence", "description": "Coordonnées, logo, dépôts et médiathèque." }
+    },
+    "reviews": {
+      "reply": { "label": "Répondre aux avis", "description": "Répondre aux avis laissés par les agents." }
+    },
+    "tickets": {
+      "manage": { "label": "Tickets de support", "description": "Ouvrir, répondre et clôturer des tickets de support." }
+    },
+    "analytics": {
+      "read": { "label": "Statistiques", "description": "Activité de livraison et chiffres par agent." }
+    },
+    "cod": {
+      "manage": { "label": "Paiement à la livraison", "description": "Espèces des agents, dépôts, versements et plafonds COD." }
+    },
+    "money": {
+      "read": { "label": "Voir les gains", "description": "Gains, historique des retraits et transactions." }
+    },
+    "billing": {
+      "manage": { "label": "Facturation", "description": "Le forfait de l'agence, les moyens de paiement et les factures." }
+    },
+    "payouts": {
+      "request": { "label": "Demander des retraits", "description": "Retirer le solde des gains vers le compte de versement." }
+    }
+  },
+  "presets": {
+    "manager": { "description": "Gère l'agence au quotidien : tout sauf l'argent." },
+    "dispatcher": { "description": "Attribue les expéditions et les suit sur la carte." },
+    "warehouse": { "description": "Réceptionne, stocke et compte le stock." },
+    "accountant": { "description": "Suit l'activité et les chiffres. Ajoutez un rôle personnalisé pour les gains." },
+    "support": { "description": "Répond aux tickets et aux avis." }
+  },
+  "topics": {
+    "shipmentAssigned": "Expéditions attribuées à l'agence",
+    "deliveryFeeProposals": "Propositions de frais de livraison",
+    "connectionUpdated": "Changements des connexions vendeurs",
+    "contractUpdated": "Changements des contrats d'agents",
+    "stockRequestUpdates": "Demandes de stock",
+    "codDepositUpdates": "Dépôts d'espèces",
+    "codLimitUpdates": "Changements des plafonds COD",
+    "storageAlert": "Alertes d'espace de stockage",
+    "payoutUpdates": "Retraits",
+    "planUpdates": "Forfait et facturation"
+  },
+  "invitation": {
+    "title": "Invitation d'équipe",
+    "joinTitle": "Rejoindre {{business}}",
+    "invitedBy": "{{name}} vous invite dans son équipe sur Wi-Agency.",
+    "invitedGeneric": "Vous êtes invité à rejoindre cette équipe sur Wi-Agency.",
+    "asRoles": "En tant que : {{roles}}",
+    "validUntil": "Valable jusqu'au {{date}}",
+    "accept": "Accepter l'invitation",
+    "decline": "Refuser",
+    "retry": "Réessayer",
+    "invalidTitle": "Cette invitation n'est pas valide",
+    "invalidBody": "Elle a peut-être expiré, été révoquée ou déjà été utilisée. Demandez à la personne qui vous a invité d'en envoyer une nouvelle.",
+    "declinedTitle": "Invitation refusée",
+    "declinedBody": "Vous ne rejoindrez pas cette équipe. Si vous changez d'avis, demandez une nouvelle invitation.",
+    "joined": "Vous faites partie de l'équipe. Ouverture du tableau de bord…",
+    "signInWith": "Connectez-vous avec {{address}} pour accepter.",
+    "signInToAccept": "Se connecter pour accepter",
+    "useOtherAccount": "Utiliser un autre compte",
+    "identifier": "E-mail ou numéro de téléphone",
+    "password": "Mot de passe",
+    "signInAndAccept": "Se connecter et accepter",
+    "createFor": "Aucun compte Wi-Mall pour {{address}} pour l'instant. Créez-en un pour rejoindre l'équipe.",
+    "displayName": "Votre nom",
+    "newPassword": "Choisissez un mot de passe",
+    "passwordRule": "Au moins 8 caractères, avec une majuscule, une minuscule, un chiffre et un symbole.",
+    "termsRequired": "Acceptez les conditions pour continuer.",
+    "createAndJoin": "Créer le compte et rejoindre"
+  },
+  "seat": {
+    "title": "Votre place",
+    "description": "L'agence où vous travaillez, et vos rôles. Seul le propriétaire peut les modifier.",
+    "short": "Où vous travaillez.",
+    "joined": "Arrivé le {{date}}",
+    "signInHint": "Votre mot de passe et votre connexion vous appartiennent :",
+    "securityLink": "Paramètres de sécurité",
+    "notFound": "Impossible de trouver votre place dans cette équipe.",
+    "notificationsTitle": "Vos alertes",
+    "notificationsDescription": "Les alertes liées à vos rôles, pour les dépôts où vous travaillez.",
+    "notificationsShort": "Ce qui vous parvient.",
+    "optIn": "Recevoir les alertes de cette agence",
+    "notConnected": "Connectez WhatsApp ou Telegram, ou activez les notifications push, pour recevoir des alertes.",
+    "channels": {
+      "whatsapp": "WhatsApp",
+      "telegram": "Telegram",
+      "connected": "Connecté",
+      "notConnected": "Non connecté",
+      "connect": "Connecter"
+    },
+    "push": {
+      "title": "Notifications push sur cet appareil",
+      "on": "Activées",
+      "off": "Désactivées",
+      "unavailable": "Indisponibles sur cet appareil",
+      "enable": "Activer",
+      "disable": "Désactiver"
+    },
+    "localizationTitle": "Langue et fuseau horaire",
+    "localizationDescription": "Utilisés pour vos alertes. Laissez le réglage de l'agence pour suivre le choix du propriétaire.",
+    "localizationShort": "Comment se lisent les alertes.",
+    "language": "Langue",
+    "timezone": "Fuseau horaire",
+    "businessDefault": "Réglage de l'agence",
+    "saved": "Enregistré.",
+    "leaveTitle": "Quitter l'équipe",
+    "leaveDescription": "Vous perdez l'accès à cette agence. Votre compte Wi-Mall et vos autres espaces de travail restent.",
+    "leaveShort": "Ne plus travailler ici.",
+    "leave": "Quitter {{business}}",
+    "leaveConfirmTitle": "Quitter {{business}} ?",
+    "leaveConfirmBody": "Vous êtes immédiatement déconnecté de cette agence. Pour revenir, il vous faudra une nouvelle invitation.",
+    "leaveConfirm": "Quitter",
+    "left": "Vous avez quitté {{business}}."
+  }
+}

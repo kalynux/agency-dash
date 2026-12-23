@@ -79,5 +79,11 @@
     "lifetimeHint": "Every payout ever paid to your agency, whatever the period.",
     "manage": "Payout settings"
   },
-  "empty": "Nothing was credited, delivered or collected in this period."
+  "empty": "Nothing was credited, delivered or collected in this period.",
+  "activityView": {
+    "note": "Your roles show delivery activity. Earnings and cash figures are for the owner and members with money access.",
+    "perAgentDescription": "Every agent with credited deliveries in this period.",
+    "deliveries_one": "{{count}} delivery credited",
+    "deliveries_other": "{{count}} deliveries credited"
+  }
 }

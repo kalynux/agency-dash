@@ -35,7 +35,12 @@ import {
   type DayRange,
 } from '@/lib/analytics-range';
 import { cn } from '@/lib/utils';
-import type { AgencyAnalytics, AgencyAnalyticsMeta } from '@/types/analytics.types';
+import {
+  isFullAnalytics,
+  type AgencyAnalytics,
+  type AgencyAnalyticsActivity,
+  type AgencyAnalyticsMeta,
+} from '@/types/analytics.types';
 
 /**
  * Agency analytics over a date range (`GET /agency/analytics`).
@@ -58,7 +63,7 @@ export function Analytics() {
   const range = preset === 'custom' ? custom : presetRange(preset)!;
   const rangeError = validateRange(range);
 
-  const [data, setData] = useState<AgencyAnalytics | null>(null);
+  const [data, setData] = useState<AgencyAnalytics | AgencyAnalyticsActivity | null>(null);
   const [meta, setMeta] = useState<AgencyAnalyticsMeta | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
@@ -100,14 +105,15 @@ export function Analytics() {
   const currency = meta?.currency ?? 'XAF';
   const money = (value: number) => formatCurrency(value, currency);
 
+  // Team accounts: a member without `money.read` gets the activity view.
+  const full = data ? isFullAnalytics(data, meta) : false;
   const isEmpty =
     !!data &&
     data.earnings.deliveriesCredited === 0 &&
     data.deliveries.delivered + data.deliveries.returned + data.deliveries.failed === 0 &&
-    data.cod.collectedByAgents === 0 &&
-    data.cod.liabilityNow === 0 &&
-    data.payouts.paidInPeriod === 0 &&
-    data.perAgent.length === 0;
+    data.perAgent.length === 0 &&
+    (!isFullAnalytics(data, meta) ||
+      (data.cod.collectedByAgents === 0 && data.cod.liabilityNow === 0 && data.payouts.paidInPeriod === 0));
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -173,11 +179,21 @@ export function Analytics() {
           {/* A line, not a framed empty state: the zeros below are still the answer. */}
           {isEmpty && <p className="text-sm text-muted-foreground">{t('empty')}</p>}
 
-          <EarningsSection data={data} money={money} />
-          <DeliveriesSection data={data} />
-          <CodSection data={data} money={money} />
-          <PerAgentSection data={data} money={money} />
-          <PayoutsSection data={data} money={money} />
+          {full && isFullAnalytics(data, meta) ? (
+            <>
+              <EarningsSection data={data} money={money} />
+              <DeliveriesSection data={data} />
+              <CodSection data={data} money={money} />
+              <PerAgentSection data={data} money={money} />
+              <PayoutsSection data={data} money={money} />
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground">{t('activityView.note')}</p>
+              <DeliveriesSection data={data} credited={data.earnings.deliveriesCredited} />
+              <PerAgentActivitySection rows={data.perAgent} />
+            </>
+          )}
 
           {meta && (
             <p className="text-xs text-muted-foreground">
@@ -333,7 +349,14 @@ function EarningsSection({ data, money }: SectionProps) {
 
 // ─── Deliveries ──────────────────────────────────────────────────────────────
 
-function DeliveriesSection({ data }: { data: AgencyAnalytics }) {
+function DeliveriesSection({
+  data,
+  credited,
+}: {
+  data: Pick<AgencyAnalytics, 'deliveries'>;
+  /** The activity view's one earnings figure: how many deliveries were credited. */
+  credited?: number;
+}) {
   const { t } = useTranslation('analytics');
   const d = data.deliveries;
   return (
@@ -343,6 +366,9 @@ function DeliveriesSection({ data }: { data: AgencyAnalytics }) {
         <Stat icon={Undo2} label={t('deliveries.returned')} value={formatNumber(d.returned)} />
         <Stat icon={PackageX} label={t('deliveries.failed')} value={formatNumber(d.failed)} />
       </StatGroup>
+      {credited !== undefined && (
+        <p className="text-sm text-muted-foreground">{t('activityView.deliveries', { count: credited })}</p>
+      )}
       {d.returned > 0 && <p className="text-xs text-muted-foreground">{t('deliveries.returnedCodNote')}</p>}
     </PageSection>
   );
@@ -426,6 +452,34 @@ function PerAgentSection({ data, money }: SectionProps) {
                 </tbody>
               </table>
             </div>
+          </CardContent>
+        </Card>
+      )}
+    </PageSection>
+  );
+}
+
+/** Per agent, activity view: who delivered how much — never what it earned. */
+function PerAgentActivitySection({ rows }: { rows: AgencyAnalyticsActivity['perAgent'] }) {
+  const { t } = useTranslation('analytics');
+  const sorted = useMemo(() => [...rows].sort((a, b) => b.deliveriesCredited - a.deliveriesCredited), [rows]);
+  return (
+    <PageSection title={t('perAgent.title')} description={t('activityView.perAgentDescription')}>
+      {sorted.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t('perAgent.empty')}</p>
+      ) : (
+        <Card className={cn(listSurfaceClass, 'overflow-hidden md:py-0')}>
+          <CardContent className="p-0">
+            <ul className="divide-y">
+              {sorted.map((r) => (
+                <li key={r.agentId} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                  <span className="font-medium">{r.name}</span>
+                  <span className="tabular-nums text-muted-foreground">
+                    {t('activityView.deliveries', { count: r.deliveriesCredited })}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </CardContent>
         </Card>
       )}

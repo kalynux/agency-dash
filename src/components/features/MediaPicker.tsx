@@ -11,6 +11,13 @@
 //
 // Responsive: a centered Dialog on desktop, a bottom Sheet on mobile. The filter
 // panel is a left drawer on desktop and a bottom sheet on mobile.
+//
+// Upload-only mode (team accounts, owner decision O-25): a staff member without
+// `magazin.edit` may not list the library, but may upload wherever their work
+// needs a file. For them the picker makes no list request at all: it offers the
+// upload, and what they upload in this sitting is what they pick from. A
+// `403 AUTH_TEAM_PERMISSION_FORBIDDEN` naming `magazin.edit` from the list (a
+// role changed mid-session) switches to the same mode. Owners never see it.
 
 import { formatDate } from '@/lib/format';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -25,6 +32,7 @@ import {
   Image as ImageIcon,
   List,
   Loader2,
+  Lock,
   Music,
   Play,
   Search,
@@ -58,7 +66,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Progress } from '@/components/ui/progress';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn, formatFileSize } from '@/lib/utils';
-import { getApiErrorMessage } from '@/lib/errors';
+import { getApiErrorMessage, isTeamPermissionError } from '@/lib/errors';
+import { useTeamContext } from '@/store/teamContext.store';
+import { MEDIA_LIBRARY_PERMISSION } from '@/types/workspace.types';
 import { getUploadErrorMessage } from '@/lib/uploadErrors';
 import { UploadSourceSheet } from '@/components/common/UploadSourceSheet';
 import { nativeMediaAvailable } from '@/platform/media';
@@ -237,6 +247,12 @@ export function MediaPicker({
   const { t } = useTranslation(['media', 'common']);
   const isMobile = useIsMobile();
 
+  // O-25 — see the header. Nothing is listed until we know whether we may.
+  const { status: teamStatus, can } = useTeamContext();
+  const [libraryRefused, setLibraryRefused] = useState(false);
+  const libraryKnown = teamStatus !== 'loading';
+  const uploadOnly = libraryKnown && (libraryRefused || !can(MEDIA_LIBRARY_PERMISSION));
+
   const alreadySelected = useMemo(() => new Set(alreadySelectedIds), [alreadySelectedIds]);
 
   const [files, setFiles] = useState<ApiFile[]>([]);
@@ -284,17 +300,27 @@ export function MediaPicker({
   );
 
   const fetchFiles = useCallback(async () => {
+    // Upload-only: the list is what was uploaded here, kept in `files` directly.
+    if (!libraryKnown || uploadOnly) return;
     setIsLoading(true);
     try {
       const res = await listFiles(query);
       setFiles(res.files);
       setPagination(res.pagination);
     } catch (err) {
-      toast.error(getApiErrorMessage(err));
+      if (isTeamPermissionError(err, MEDIA_LIBRARY_PERMISSION)) {
+        // Not a sign-out, and not worth a toast: the picker turns into what
+        // this person may use — the upload.
+        setLibraryRefused(true);
+        setFiles([]);
+        setPagination(null);
+      } else {
+        toast.error(getApiErrorMessage(err));
+      }
     } finally {
       setIsLoading(false);
     }
-  }, [query]);
+  }, [query, libraryKnown, uploadOnly]);
 
   // Reset on open. The type filter is *seeded* from the accepted kinds (a single
   // accepted kind pre-selects it) but stays changeable, so the user can browse
@@ -303,6 +329,11 @@ export function MediaPicker({
     if (!open) return;
     setSelected({});
     setSelectError(null);
+    // Upload-only lists this sitting's uploads; a fresh open starts empty.
+    if (uploadOnly) {
+      setFiles([]);
+      setPagination(null);
+    }
     setSearchInput('');
     setSearch('');
     setFilters({
@@ -364,7 +395,10 @@ export function MediaPicker({
             return next;
           });
         }
-        if (page !== 1) setPage(1);
+        if (uploadOnly) {
+          // No library to re-read: what just landed IS the list.
+          setFiles((prev) => [...uploaded, ...prev.filter((f) => !uploaded.some((u) => u.id === f.id))]);
+        } else if (page !== 1) setPage(1);
         else await fetchFiles();
       } catch (err) {
         toast.error(getUploadErrorMessage(err, arr));
@@ -374,7 +408,7 @@ export function MediaPicker({
         if (fileInputRef.current) fileInputRef.current.value = '';
       }
     },
-    [page, fetchFiles, acceptedTypes, multiple, maxFiles, t],
+    [page, fetchFiles, acceptedTypes, multiple, maxFiles, t, uploadOnly],
   );
 
   const onDrop = (e: React.DragEvent) => {
@@ -438,15 +472,22 @@ export function MediaPicker({
 
   const toolbar = (
     <div className="flex flex-col gap-3 border-b px-4 py-3 sm:flex-row sm:items-center sm:px-6">
-      <div className="relative flex-1">
-        <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          placeholder={t('picker.searchPlaceholder')}
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          className="h-9 ps-10"
-        />
-      </div>
+      {uploadOnly ? (
+        <p className="flex flex-1 items-center gap-2 text-sm text-muted-foreground">
+          <Lock className="h-4 w-4 shrink-0" />
+          {t('picker.uploadOnly')}
+        </p>
+      ) : (
+        <div className="relative flex-1">
+          <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder={t('picker.searchPlaceholder')}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            className="h-9 ps-10"
+          />
+        </div>
+      )}
 
       <input
         ref={fileInputRef}
@@ -468,11 +509,13 @@ export function MediaPicker({
         allowVideo
       />
       <div className="flex items-center gap-2">
-        <Button variant="outline" size="sm" onClick={() => setFiltersOpen(true)} className="gap-2">
-          <SlidersHorizontal className="h-4 w-4" />
-          {t('picker.filters')}
-          {hasActiveFilters && <span className="h-1.5 w-1.5 rounded-full bg-primary" />}
-        </Button>
+        {!uploadOnly && (
+          <Button variant="outline" size="sm" onClick={() => setFiltersOpen(true)} className="gap-2">
+            <SlidersHorizontal className="h-4 w-4" />
+            {t('picker.filters')}
+            {hasActiveFilters && <span className="h-1.5 w-1.5 rounded-full bg-primary" />}
+          </Button>
+        )}
         <Button
           variant="outline"
           size="sm"
@@ -626,7 +669,7 @@ export function MediaPicker({
       )}
 
       <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
-        {isLoading ? (
+        {isLoading || !libraryKnown ? (
           viewMode === 'grid' ? (
             <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 lg:grid-cols-5">
               {Array.from({ length: 10 }).map((_, i) => (
@@ -643,8 +686,16 @@ export function MediaPicker({
         ) : files.length === 0 ? (
           <div className="py-12 text-center">
             <ImageIcon className="mx-auto mb-3 h-12 w-12 text-muted-foreground" />
-            <p className="text-muted-foreground">{t('picker.noFiles')}</p>
-            {hasActiveFilters && (
+            <p className="text-muted-foreground">
+              {uploadOnly ? t('picker.uploadOnlyEmpty') : t('picker.noFiles')}
+            </p>
+            {uploadOnly && (
+              <Button variant="outline" size="sm" onClick={requestUpload} disabled={uploading} className="mt-3 gap-2">
+                <Upload className="h-4 w-4" />
+                {t('upload.button')}
+              </Button>
+            )}
+            {!uploadOnly && hasActiveFilters && (
               <Button
                 variant="outline"
                 size="sm"

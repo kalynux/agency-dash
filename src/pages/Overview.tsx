@@ -35,6 +35,9 @@ import {
   sectionSurfaceClass,
 } from '@/components/layout/PageContainer';
 import { usePageRefresh } from '@/store/pageRefresh.store';
+import { useTeamContext } from '@/store/teamContext.store';
+import { canOpen } from '@/config/navigation';
+import { PERMISSION } from '@/types/workspace.types';
 import { SectionHeading } from '@/components/common/InfoHint';
 import { formatCurrency, formatNumber } from '@/lib/format';
 
@@ -132,18 +135,31 @@ export function Overview() {
   const { roster, refetch: refetchRoster } = useAgentsRoster();
   const { pendingActionCount, refetch: refetchVendors } = useVendorConnections();
 
+  // Team accounts: every panel is read only by a session that holds its key,
+  // and nothing is read before the session's context is known — a Manager has
+  // no `cod.manage` (financial keys are never in a preset), and one refused
+  // read used to take the whole screen down with it.
+  const { can, known } = useTeamContext();
+  const canShipments = can(PERMISSION.shipmentsRead);
+  const canCod = can(PERMISSION.codManage);
+  const canMoney = can(PERMISSION.moneyRead);
+  const canAgents = can(PERMISSION.agentsRead);
+  const go = (path: string) => canOpen(path, can);
+
   const dashboard = useResource(async () => {
+    if (!known) return null;
     const [recent, cod, declared] = await Promise.all([
-      shipmentsService.list({ page: 1, limit: 5 }),
-      codCashService.getSummary(),
-      codCashService.listDeposits({ status: 'declared', page: 1, limit: 1 }),
+      canShipments ? shipmentsService.list({ page: 1, limit: 5 }) : null,
+      canCod ? codCashService.getSummary() : null,
+      canCod ? codCashService.listDeposits({ status: 'declared', page: 1, limit: 1 }) : null,
     ]);
     return {
-      recent: recent.data,
-      cod: cod.data,
-      declaredCount: declared.meta.total,
+      recent: recent?.data ?? [],
+      cod: cod?.data ?? null,
+      declaredCount: declared?.meta.total ?? 0,
     };
-  }, []);
+  }, [known, canShipments, canCod]);
+  const dashboardLoading = dashboard.isLoading || !known;
 
   // Every figure on this screen, including the ones read from shared stores.
   usePageRefresh(() => {
@@ -152,7 +168,7 @@ export function Overview() {
     refetchShipments();
     refetchRoster();
     refetchVendors();
-  }, dashboard.isLoading || earningsLoading);
+  }, dashboardLoading || earningsLoading);
 
   const currency = balance?.currency ?? 'XAF';
   // The hero is whichever pot is bigger — for most agencies that is what is
@@ -169,7 +185,7 @@ export function Overview() {
           amount: formatCurrency(heroOther, currency),
         })
       : t(heroIsPending ? 'metrics.pendingEarningsHint' : 'metrics.availableEarningsHint');
-  const codLiability = dashboard.data?.cod.liability.balance ?? 0;
+  const codLiability = dashboard.data?.cod?.liability.balance ?? 0;
   const declaredCount = dashboard.data?.declaredCount ?? 0;
   const recent = dashboard.data?.recent ?? [];
 
@@ -190,7 +206,7 @@ export function Overview() {
 
       {/* Metrics — one filled hero (money), three supporting counts. 2×2 on phones. */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <MetricCard
+        {canMoney && <MetricCard
           hero
           title={t(heroIsPending ? 'metrics.pendingEarnings' : 'metrics.availableEarnings')}
           value={formatCurrency(heroIsPending ? pending : available, currency)}
@@ -198,7 +214,7 @@ export function Overview() {
           isLoading={earningsLoading}
           hint={heroHint}
           onClick={() => navigate('/dashboard/account/payout')}
-        />
+        />}
         <MetricCard
           title={t('metrics.shipmentsNeedingAction')}
           value={formatNumber(activeCount)}
@@ -207,23 +223,23 @@ export function Overview() {
           hint={t('metrics.shipmentsNeedingActionHint')}
           onClick={() => navigate('/dashboard/shipments')}
         />
-        <MetricCard
+        {canCod && <MetricCard
           title={t('metrics.codOwed')}
           value={formatCurrency(codLiability, currency)}
           icon={Banknote}
           accent="gold"
-          isLoading={dashboard.isLoading}
+          isLoading={dashboardLoading}
           hint={t('metrics.codOwedHint')}
           onClick={() => navigate('/dashboard/cash/summary')}
-        />
-        <MetricCard
+        />}
+        {canAgents && <MetricCard
           title={t('metrics.agentsOnRoster')}
           value={formatNumber(roster.length)}
           icon={Users}
           accent="emerald"
           hint={t('metrics.agentsOnRosterHint')}
           onClick={() => navigate('/dashboard/agents/connections')}
-        />
+        />}
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -240,7 +256,7 @@ export function Overview() {
             </Button>
           </CardHeader>
           <CardContent className="px-0 md:px-6">
-            {dashboard.isLoading ? (
+            {dashboardLoading ? (
               <div className="space-y-3 px-4 md:px-0">
                 {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-14 w-full" />)}
               </div>
@@ -290,22 +306,30 @@ export function Overview() {
             />
             <CardContent className="max-md:px-0">
               <div className="grid grid-cols-2 gap-3">
-                <Button variant="outline" className="h-auto justify-start gap-3 py-3" onClick={() => navigate('/dashboard/tickets', { state: { create: true } })}>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary"><TicketIcon className="w-4 h-4" /></span>
-                  <div className="text-start"><p className="font-semibold">{t('quickActions.newTicket')}</p><p className="text-xs font-normal text-muted-foreground">{t('quickActions.newTicketHint')}</p></div>
-                </Button>
-                <Button variant="outline" className="h-auto justify-start gap-3 py-3" onClick={() => navigate('/dashboard/account/locations')}>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-info-500/10 text-info-600 dark:text-info-500"><MapPin className="w-4 h-4" /></span>
-                  <div className="text-start"><p className="font-semibold">{t('quickActions.coverage')}</p><p className="text-xs font-normal text-muted-foreground">{t('quickActions.coverageHint')}</p></div>
-                </Button>
-                <Button variant="outline" className="h-auto justify-start gap-3 py-3" onClick={() => navigate('/dashboard/account/payout')}>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary"><Wallet className="w-4 h-4" /></span>
-                  <div className="text-start"><p className="font-semibold">{t('quickActions.earnings')}</p><p className="text-xs font-normal text-muted-foreground">{t('quickActions.earningsHint')}</p></div>
-                </Button>
-                <Button variant="outline" className="h-auto justify-start gap-3 py-3" onClick={() => navigate('/dashboard/cash/deposits')}>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold-500/15 text-gold-700 dark:text-gold-400"><Banknote className="w-4 h-4" /></span>
-                  <div className="text-start"><p className="font-semibold">{t('quickActions.codCash')}</p><p className="text-xs font-normal text-muted-foreground">{t('quickActions.codCashHint')}</p></div>
-                </Button>
+                {go('/dashboard/tickets') && (
+                  <Button variant="outline" className="h-auto justify-start gap-3 py-3" onClick={() => navigate('/dashboard/tickets', { state: { create: true } })}>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary"><TicketIcon className="w-4 h-4" /></span>
+                    <div className="text-start"><p className="font-semibold">{t('quickActions.newTicket')}</p><p className="text-xs font-normal text-muted-foreground">{t('quickActions.newTicketHint')}</p></div>
+                  </Button>
+                )}
+                {go('/dashboard/account/locations') && (
+                  <Button variant="outline" className="h-auto justify-start gap-3 py-3" onClick={() => navigate('/dashboard/account/locations')}>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-info-500/10 text-info-600 dark:text-info-500"><MapPin className="w-4 h-4" /></span>
+                    <div className="text-start"><p className="font-semibold">{t('quickActions.coverage')}</p><p className="text-xs font-normal text-muted-foreground">{t('quickActions.coverageHint')}</p></div>
+                  </Button>
+                )}
+                {go('/dashboard/account/payout') && (
+                  <Button variant="outline" className="h-auto justify-start gap-3 py-3" onClick={() => navigate('/dashboard/account/payout')}>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary"><Wallet className="w-4 h-4" /></span>
+                    <div className="text-start"><p className="font-semibold">{t('quickActions.earnings')}</p><p className="text-xs font-normal text-muted-foreground">{t('quickActions.earningsHint')}</p></div>
+                  </Button>
+                )}
+                {go('/dashboard/cash/deposits') && (
+                  <Button variant="outline" className="h-auto justify-start gap-3 py-3" onClick={() => navigate('/dashboard/cash/deposits')}>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold-500/15 text-gold-700 dark:text-gold-400"><Banknote className="w-4 h-4" /></span>
+                    <div className="text-start"><p className="font-semibold">{t('quickActions.codCash')}</p><p className="text-xs font-normal text-muted-foreground">{t('quickActions.codCashHint')}</p></div>
+                  </Button>
+                )}
               </div>
             </CardContent>
           </Card>

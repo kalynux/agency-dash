@@ -46,7 +46,8 @@ export const notificationsService = {
 
   /** POST /agency/devices — register (or refresh) this device's FCM token for push. */
   registerDevice(payload: RegisterDevicePayload): Promise<RegisterDeviceResponse> {
-    return api.post<RegisterDeviceResponse>('/agency/devices', payload);
+    // `app` keeps another Wi-Mall app's pushes (vendor, agent, shop) off this device.
+    return api.post<RegisterDeviceResponse>('/agency/devices', { ...payload, app: 'agency' });
   },
 
   /** DELETE /agency/devices — unregister a push token (call on logout). */

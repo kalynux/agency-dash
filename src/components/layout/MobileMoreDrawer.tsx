@@ -10,7 +10,9 @@ import { useVendorConnections } from '@/store/vendorConnections.store';
 import { useAgentsRoster } from '@/store/agents.store';
 import { useStockRequests } from '@/store/stockRequests.store';
 import { useFeeProposals } from '@/store/feeProposals.store';
-import { PRIMARY_NAV, FOOTER_NAV, type NavItem, type NavChild, type NavBadge } from '@/config/navigation';
+import { useMagazin } from '@/store/magazin.store';
+import { PRIMARY_NAV, FOOTER_NAV, visibleNav, type NavItem, type NavChild, type NavBadge } from '@/config/navigation';
+import { useTeamContext } from '@/store/teamContext.store';
 import { tx } from '@/i18n/tx';
 import { cn } from '@/lib/utils';
 
@@ -125,8 +127,11 @@ export function MobileMoreDrawer({ open, onOpenChange }: MobileMoreDrawerProps) 
   const { pendingCount: feeProposalCount } = useFeeProposals();
   const roleEntity = useOnboarding().session?.role_entity;
 
-  const agencyName = roleEntity?.agency_name || t('sidebar.fallbackAgencyName');
-  const agencyLogo = roleEntity?.logo_url || null;
+  // The magazin is the business identity for everyone (see Header).
+  const { data: magazin } = useMagazin();
+  const agencyName =
+    magazin?.name?.trim() || roleEntity?.agency_name || t('sidebar.fallbackAgencyName');
+  const agencyLogo = magazin?.logo?.url ?? roleEntity?.logo_url ?? null;
 
   const handlers: NavHandlers = {
     go: (path) => {
@@ -144,7 +149,9 @@ export function MobileMoreDrawer({ open, onOpenChange }: MobileMoreDrawerProps) 
   };
 
   // Primary items not already in the bottom tab bar.
-  const primaryItems = PRIMARY_NAV.filter((item) => !TAB_BAR_PATHS.has(item.path));
+  // Team accounts: a staff session sees only what its permissions open.
+  const { can } = useTeamContext();
+  const primaryItems = visibleNav(PRIMARY_NAV, can).filter((item) => !TAB_BAR_PATHS.has(item.path));
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -181,7 +188,7 @@ export function MobileMoreDrawer({ open, onOpenChange }: MobileMoreDrawerProps) 
             </div>
 
             <MenuGroup items={primaryItems} handlers={handlers} />
-            <MenuGroup items={FOOTER_NAV} handlers={handlers} />
+            <MenuGroup items={visibleNav(FOOTER_NAV, can)} handlers={handlers} />
 
             <div className="h-8" />
           </div>

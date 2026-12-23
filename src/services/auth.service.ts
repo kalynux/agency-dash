@@ -3,6 +3,67 @@ import { authStrategy } from '@/platform/auth/strategy';
 import { startRefreshScheduler, stopRefreshScheduler } from '@/platform/auth/refreshScheduler';
 import { unregisterPushDevice } from '@/lib/pushDevice';
 import { ApiError, type AgencyAuthResponse, type AuthMeAgencyResponse } from '@/types/api';
+import type {
+    SignInResult,
+    SignInWireBody,
+    TeamContext,
+    WorkspaceId,
+    WorkspaceList,
+    WorkspaceSession,
+} from '@/types/workspace.types';
+
+/**
+ * Which app this is, on every login / switch / workspace list (owner decision
+ * O-4): the server lists only agency workspaces, signs in only to those, and
+ * hands anything else off to its own app. See api-doc/auth/workspaces.md
+ * § Per-app lists.
+ */
+export const WORKSPACE_APP = 'agency';
+
+/**
+ * The workspace this device's session acts in, as the last session-bearing
+ * answer named it. Used to put a bearer client back in the SAME workspace when
+ * it has to sign in again after its own password change — without it a person
+ * with two agency seats would get the picker in the middle of Security settings.
+ */
+let currentWorkspaceId: WorkspaceId | null = null;
+
+/** Remember the workspace a session answer or the team context named. */
+export function rememberWorkspace(id: WorkspaceId | null | undefined): void {
+    if (id) currentWorkspaceId = id;
+}
+
+interface SignInEnvelope {
+    success: boolean;
+    data: SignInWireBody & Partial<WorkspaceSession>;
+}
+
+/**
+ * Read one of the three sign-in answers. The signed-in body has NO `step`
+ * (except the O-24 shopper answer, `step: "signed_in"`, which the website gets);
+ * the other two carry no cookie and no tokens, so nothing is captured for them.
+ */
+async function readSignIn(res: SignInEnvelope): Promise<SignInResult> {
+    const d = res.data ?? ({} as SignInEnvelope['data']);
+    if (d.step === 'choose_workspace' && d.ticket && Array.isArray(d.workspaces)) {
+        return {
+            step: 'choose_workspace',
+            ticket: d.ticket,
+            ticketExpiresIn: d.ticketExpiresIn ?? 300,
+            workspaces: d.workspaces,
+        };
+    }
+    if (d.handoff) {
+        // `switch-workspace` without `app` answers `{ handoff }` with no step; we
+        // always send `app`, but reading the field rather than the step costs
+        // nothing and survives either shape.
+        return { step: 'handoff', handoff: d.handoff };
+    }
+    const captured = await captureSession(res as unknown as AgencyAuthResponse);
+    const session = captured.data as WorkspaceSession;
+    rememberWorkspace(session.workspaceId);
+    return { step: 'signed_in', session };
+}
 
 /**
  * Every endpoint whose path differs between the cookie and bearer transports is
@@ -16,6 +77,11 @@ import { ApiError, type AgencyAuthResponse, type AuthMeAgencyResponse } from '@/
 export interface AgencyLoginInput {
     identifier: string;
     password: string;
+    /**
+     * Enter this workspace directly instead of being offered the picker. Only
+     * ever an id the API returned — never built here.
+     */
+    workspaceId?: WorkspaceId;
 }
 
 export interface AgencyRegisterInput {
@@ -69,25 +135,122 @@ async function captureSession(res: AgencyAuthResponse): Promise<AgencyAuthRespon
 
 export const authService = {
     /**
-     * Sign in as an agency. `role` is fixed — this is the agency dashboard, and
-     * omitting it would let a multi-role account land on whichever role the
-     * server resolved first.
+     * Sign in to the agency app. Sends `app: "agency"` and no `role` (team
+     * accounts, O-4): `role` is legacy, and with it an owner who also holds a
+     * staff seat in another agency would be signed straight into their own
+     * profile, never offered the seat.
+     *
+     * Three answers ({@link SignInResult}):
+     *   - `signed_in` — exactly as before; one agency workspace;
+     *   - `choose_workspace` — several agency workspaces: show the picker, then
+     *     {@link redeemTicket} (5 minutes, once — any refusal means sign in again);
+     *   - `handoff` — the named workspace lives in another app.
+     *
+     * Refusals worth knowing: `403 AUTH_WORKSPACE_UNAVAILABLE` with
+     * `details.hint` — `customer_only` (a shopper account only: a former staff
+     * member, O-24, or an ordinary shopper), `other_app` (the workspaces are in
+     * another Wi-Mall app), `business_unavailable` (the owner is suspended, O-26),
+     * `suspended`, `no_workspace`. See `signInRefusalOf`. Login no longer answers
+     * `400 AUTH_ROLE_REQUIRED`.
      *
      * Rate limit: the credential bucket, 20/min/IP. Disable submit while in
      * flight and surface `Retry-After` on 429 — a 429 here is NOT a sign-out
      * (see api.ts → classifyAuthError).
      *
-     * Route on `data.role_entity.onboarding_step`: `0` → `/dashboard`, anything
+     * Route on `role_entity.onboarding_step`: `0` → `/dashboard`, anything
      * else → `/onboarding`.
      */
-    login(input: AgencyLoginInput): Promise<AgencyAuthResponse> {
+    login(input: AgencyLoginInput): Promise<SignInResult> {
         return api
-            .post<AgencyAuthResponse>(authStrategy.paths.login, {
+            .post<SignInEnvelope>(authStrategy.paths.login, {
                 identifier: input.identifier,
                 password: input.password,
-                role: 'agency',
+                app: WORKSPACE_APP,
+                ...(input.workspaceId ? { workspaceId: input.workspaceId } : {}),
             })
-            .then(captureSession);
+            .then(readSignIn);
+    },
+
+    /**
+     * Team invitation, on the phone app only: a session on ANY of the person's
+     * workspaces — just enough to `accept`, after which `switchWorkspace` moves
+     * to the new seat. Sent WITHOUT `app`: an invitee has no agency workspace
+     * yet, so `app: "agency"` would refuse them (`customer_only` / `other_app` / `no_workspace`).
+     * The browser signs in on the main site instead (see TeamInvitation).
+     */
+    async signInToAccept(input: { identifier: string; password: string }): Promise<void> {
+        const first = await api
+            .post<SignInEnvelope>(authStrategy.paths.login, {
+                identifier: input.identifier,
+                password: input.password,
+            })
+            .then(readSignIn);
+        if (first.step === 'signed_in') return;
+        if (first.step === 'choose_workspace') {
+            const pick = first.workspaces.find((w) => w.available);
+            if (pick) {
+                const entered = await this.redeemTicket(first.ticket, pick.id);
+                if (entered.step === 'signed_in') return;
+            }
+        }
+        throw new ApiError(403, 'AUTH_WORKSPACE_UNAVAILABLE', 'No workspace to accept the invitation from', {
+            hint: 'no_workspace',
+        });
+    },
+
+    /**
+     * `POST …/workspace { ticket, workspaceId }` — enter the workspace picked from
+     * a `choose_workspace` answer (or from an invitation's `register`). The ticket
+     * is spent by the attempt whatever the outcome; on any refusal, sign in again.
+     * A workspace of another app answers `handoff`.
+     */
+    redeemTicket(ticket: string, workspaceId: WorkspaceId): Promise<SignInResult> {
+        return api
+            .post<SignInEnvelope>(authStrategy.paths.workspace, { ticket, workspaceId })
+            .then(readSignIn);
+    },
+
+    /**
+     * `POST …/switch-workspace` — from a live session. An agency workspace
+     * answers a NEW session (cookies replaced / tokens returned — one workspace
+     * per browser); anything else answers `handoff` and leaves the current
+     * session as it is. Never resets the 90-day sign-in cap.
+     */
+    switchWorkspace(workspaceId: WorkspaceId): Promise<SignInResult> {
+        return api
+            .post<SignInEnvelope>(authStrategy.paths.switchWorkspace, {
+                workspaceId,
+                app: WORKSPACE_APP,
+            })
+            .then(readSignIn);
+    },
+
+    /**
+     * `POST …/handoff/redeem { code }` — the `/auth/handoff?code=…` page. The code
+     * lasts 60 seconds and works once; `401 AUTH_HANDOFF_CODE_INVALID` otherwise.
+     */
+    redeemHandoff(code: string): Promise<SignInResult> {
+        return api
+            .post<SignInEnvelope>(authStrategy.paths.handoffRedeem, { code })
+            .then(readSignIn);
+    },
+
+    /** `GET /api/me/workspaces?app=agency` — the header switcher's list. */
+    async listWorkspaces(): Promise<WorkspaceList> {
+        const res = await api.get<{ success: boolean; data: WorkspaceList }>(
+            `/me/workspaces?app=${WORKSPACE_APP}`,
+        );
+        return res.data;
+    },
+
+    /**
+     * `GET /api/me/team-context` — what this session may do. Readable in a
+     * `readonly` maintenance window.
+     */
+    async getTeamContext(): Promise<TeamContext> {
+        const res = await api.get<{ success: boolean; data: TeamContext }>('/me/team-context');
+        rememberWorkspace(res.data?.workspaceId);
+        return res.data;
     },
 
     /**
@@ -234,8 +397,16 @@ export const authService = {
         if (authStrategy.reissuedOnPasswordChange) return { signedIn: true };
 
         try {
-            await replaceCredential(() => authService.login({ identifier, password: newPassword }));
-            return { signedIn: true };
+            // Back into the SAME workspace: a person with several agency seats
+            // would otherwise get `choose_workspace` here, which holds no session.
+            const result = await replaceCredential(() =>
+                authService.login({
+                    identifier,
+                    password: newPassword,
+                    ...(currentWorkspaceId ? { workspaceId: currentWorkspaceId } : {}),
+                }),
+            );
+            return { signedIn: result.step === 'signed_in' };
         } catch (err) {
             console.error('[auth] password changed, but signing back in failed', err);
             return { signedIn: false };

@@ -217,3 +217,26 @@ describe('account/closure', () => {
     );
   });
 });
+
+// 2026-12-23 — the eleventh label. `team.invitation_accepted` / `.invitation_declined`.
+describe('team', () => {
+  it('lands on the Team screen, members tab', () => {
+    expect(resolveDeepLink('team')).toBe('/dashboard/team/members');
+    // The emailed button: `{AGENCY_APP_URL}/team`.
+    expect(resolveDeepLink('/team')).toBe('/dashboard/team/members');
+    expect(
+      notificationHref({ label: 'Open team', path: 'team' }, 'team.invitation_accepted'),
+    ).toBe('/dashboard/team/members');
+  });
+
+  it('is not confused with the invitation page', () => {
+    expect(resolveDeepLink('team-invitation')).toBeNull();
+  });
+
+  it('has its own look, the same for accepted and declined', () => {
+    expect(notificationVisual('team.invitation_accepted').icon).toBe(
+      notificationVisual('team.invitation_declined').icon,
+    );
+    expect(notificationVisual('team.invitation_accepted').icon).not.toBe(notificationVisual('other').icon);
+  });
+});

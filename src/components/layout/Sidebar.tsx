@@ -22,7 +22,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { PlatformStatus } from '@/components/layout/PlatformStatus';
 import { AppLogo } from '@/components/common/AppLogo';
-import { PRIMARY_NAV, FOOTER_NAV, type NavItem, type NavChild, type NavBadge } from '@/config/navigation';
+import { PRIMARY_NAV, FOOTER_NAV, visibleNav, type NavItem, type NavChild, type NavBadge } from '@/config/navigation';
+import { useTeamContext } from '@/store/teamContext.store';
 import { tx } from '@/i18n/tx';
 import { useLanguage } from '@/i18n/useLanguage';
 import { directionFor } from '@/i18n/config';
@@ -160,6 +161,9 @@ export function Sidebar() {
   // The rail hugs the inline-start edge, so its flyouts open towards the
   // content column — that is the right side only while the UI is LTR.
   const flyoutSide = directionFor(language) === 'rtl' ? 'left' : 'right';
+
+  // Team accounts: a staff session sees only what its permissions open.
+  const { can } = useTeamContext();
 
   // The magazin is authoritative for the business identity; the session is only
   // the first-paint fallback for the name (it carries no magazin logo at all).
@@ -414,7 +418,7 @@ export function Sidebar() {
       {/* Primary navigation — scrolls between top and the pinned footer group */}
       <ScrollArea className="flex-1 min-h-0 py-4">
         <nav className="space-y-1 px-2">
-          {PRIMARY_NAV.map(renderItem)}
+          {visibleNav(PRIMARY_NAV, can).map(renderItem)}
         </nav>
       </ScrollArea>
 
@@ -437,7 +441,7 @@ export function Sidebar() {
         )}
         <ScrollArea className={cn('h-full', footerStyle && 'overflow-y-auto')}>
           <nav ref={footerContentRef} className="space-y-1 px-2 py-4">
-            {FOOTER_NAV.map(renderItem)}
+            {visibleNav(FOOTER_NAV, can).map(renderItem)}
           </nav>
         </ScrollArea>
       </div>

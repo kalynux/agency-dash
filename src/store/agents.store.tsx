@@ -1,3 +1,5 @@
+import { usePermissionGate } from '@/store/teamContext.store';
+import { PERMISSION } from '@/types/workspace.types';
 import {
   createContext,
   useContext,
@@ -109,8 +111,14 @@ export function AgentsRosterProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<ApiError | null>(null);
   const inFlight = useRef(false);
+  // Team accounts: a staff session without the key is never sent the request.
+  const gate = usePermissionGate(PERMISSION.agentsRead);
 
   const refetch = useCallback(async () => {
+    if (gate !== 'yes') {
+      if (gate === 'no') setIsLoading(false);
+      return;
+    }
     if (inFlight.current) return;
     inFlight.current = true;
     setIsLoading(true);
@@ -138,16 +146,17 @@ export function AgentsRosterProvider({ children }: { children: ReactNode }) {
       setIsLoading(false);
       inFlight.current = false;
     }
-  }, []);
+  }, [gate]);
 
   useEffect(() => {
     refetch();
+    if (gate !== 'yes') return;
     const interval = setInterval(() => {
       if (document.visibilityState === 'hidden') return;
       refetch();
     }, POLL_INTERVAL_MS);
     return () => clearInterval(interval);
-  }, [refetch]);
+  }, [refetch, gate]);
 
   // Terminal contracts stay in `roster` as history but must never reach a
   // dropdown — a deactivated agent cannot take a shipment or hand over cash.

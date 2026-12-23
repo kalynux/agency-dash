@@ -1,3 +1,5 @@
+import { useTeamContext } from '@/store/teamContext.store';
+import { PERMISSION } from '@/types/workspace.types';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { useNavigate } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
@@ -42,6 +44,7 @@ const OPEN_REQUEST_KEY = {
 export function EarningsPayoutCard() {
   const { t } = useTranslation(['account', 'common']);
   const { balance, latestPayout, isLoading, loadError, isRequesting, requestPayout, refetch } = useEarnings();
+  const canRequest = useTeamContext().can(PERMISSION.payoutsRequest);
   usePageRefresh(refetch, isLoading);
   const { session } = useOnboarding();
 
@@ -152,7 +155,8 @@ export function EarningsPayoutCard() {
                   })}
                 </InfoHint>
               </p>
-              <Button
+              {/* `payouts.request` is its own grant (financial, by name only). */}
+              {canRequest && <Button
                 onClick={() => requestPayout()}
                 disabled={!!disabledReason || isRequesting}
                 className="gap-2"
@@ -164,7 +168,7 @@ export function EarningsPayoutCard() {
                     ? t('earnings.requestWithdrawal')
                     // A payout always takes the whole `available` balance.
                     : t('earnings.withdraw', { amount: formatCurrency(available, currency) })}
-              </Button>
+              </Button>}
             </div>
 
             {/* Mobile reads this from the ⓘ beside the withdraw row above. */}

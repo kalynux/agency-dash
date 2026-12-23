@@ -8,7 +8,9 @@ import { useKeyboardOpen } from '@/platform/shell/keyboard';
 import { cn } from '@/lib/utils';
 import { MobileMoreDrawer } from './MobileMoreDrawer';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
-import { QUICK_ACTIONS, type QuickAction } from '@/config/quickActions';
+import { visibleQuickActions, type QuickAction } from '@/config/quickActions';
+import { canOpen } from '@/config/navigation';
+import { useTeamContext } from '@/store/teamContext.store';
 import { tx } from '@/i18n/tx';
 
 interface TabButtonProps {
@@ -59,6 +61,9 @@ export function MobileTabBar() {
   const [quickActionsOpen, setQuickActionsOpen] = useState(false);
   // Always false on the web, so the browser build is unchanged (P3.2).
   const keyboardOpen = useKeyboardOpen();
+  // Team accounts: a tab whose screen this session may not open is left out.
+  const { can } = useTeamContext();
+  const quickActions = visibleQuickActions(can);
 
   const handleQuickAction = (action: QuickAction) => {
     navigate(
@@ -85,13 +90,13 @@ export function MobileTabBar() {
               active={isPathActive('/dashboard', location.pathname) && location.pathname === '/dashboard'}
               onClick={() => navigate('/dashboard')}
             />
-            <TabButton
+            {canOpen('/dashboard/shipments', can) && <TabButton
               label={t('primary.shipments')}
               icon={Truck}
               active={isPathActive('/dashboard/shipments', location.pathname)}
               badge={shipmentsBadge}
               onClick={() => navigate('/dashboard/shipments')}
-            />
+            />}
 
             {/* FAB */}
             <button
@@ -102,12 +107,12 @@ export function MobileTabBar() {
               <Plus className="w-6 h-6" />
             </button>
 
-            <TabButton
+            {canOpen('/dashboard/account/payout', can) && <TabButton
               label={t('footer.accountPayout')}
               icon={Wallet}
               active={isPathActive('/dashboard/account/payout', location.pathname)}
               onClick={() => navigate('/dashboard/account/payout')}
-            />
+            />}
 
             <TabButton
               label={t('mobile.more')}
@@ -131,7 +136,7 @@ export function MobileTabBar() {
             </p>
           </div>
           <div className="py-2">
-            {QUICK_ACTIONS.map((action) => (
+            {quickActions.map((action) => (
               <button
                 key={action.id}
                 onClick={() => handleQuickAction(action)}

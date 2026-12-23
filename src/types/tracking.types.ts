@@ -111,7 +111,13 @@ export interface AgentLiveFix extends LocationBroadcast {
   receivedAt: number;
 }
 
-export type TrackingSocketStatus = 'idle' | 'connecting' | 'open' | 'closed' | 'error';
+/**
+ * `halted` is terminal: the platform refused this session (for a staff member,
+ * typically `403 AUTH_WORKSPACE_UNAVAILABLE { hint: business_unavailable }` —
+ * the business owner was suspended, O-26). Nothing reconnects from it on its
+ * own; only an explicit `reconnect()` tries again, once.
+ */
+export type TrackingSocketStatus = 'idle' | 'connecting' | 'open' | 'closed' | 'error' | 'halted';
 
 // ─── permission_revoked ────────────────────────────────────────────────────────
 

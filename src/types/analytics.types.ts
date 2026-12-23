@@ -76,10 +76,34 @@ export interface AgencyAnalyticsMeta {
   timezone: string;
   computedAt: string;
   currency: string;
+  /**
+   * Team accounts (2026-11-28): `full` for the owner and any session holding
+   * `money.read`; `activity` otherwise — no `cod`, no `payouts`, `earnings`
+   * reduced to `deliveriesCredited`, per-agent rows to name + deliveries.
+   * Absent from a server that predates team accounts (= full).
+   */
+  view?: AgencyAnalyticsView;
+}
+
+export type AgencyAnalyticsView = 'full' | 'activity';
+
+/** The `view: "activity"` answer — what a member without `money.read` gets. */
+export interface AgencyAnalyticsActivity {
+  earnings: Pick<AgencyAnalyticsEarnings, 'deliveriesCredited'>;
+  deliveries: AgencyAnalyticsDeliveries;
+  perAgent: Pick<AgencyAnalyticsAgentRow, 'agentId' | 'name' | 'deliveriesCredited'>[];
+}
+
+/** Never assume a money field: read `meta.view`, and check the body too. */
+export function isFullAnalytics(
+  data: AgencyAnalytics | AgencyAnalyticsActivity,
+  meta: AgencyAnalyticsMeta | null,
+): data is AgencyAnalytics {
+  return meta?.view !== 'activity' && 'cod' in data && 'payouts' in data;
 }
 
 export interface AgencyAnalyticsResponse {
   success: boolean;
-  data: AgencyAnalytics;
+  data: AgencyAnalytics | AgencyAnalyticsActivity;
   meta: AgencyAnalyticsMeta;
 }

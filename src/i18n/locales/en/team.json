@@ -1,0 +1,346 @@
+{
+  "noAccess": {
+    "title": "You don't have access",
+    "body": "Your roles on this team don't cover this page. Ask the agency's owner if you need it."
+  },
+  "tabs": {
+    "members": {
+      "description": "Invite people to work in your agency, and choose what each of them can do and where.",
+      "short": "Who works in your agency."
+    },
+    "roles": {
+      "description": "The ready-made roles, and the ones you build from your own choice of permissions.",
+      "short": "What each role can do."
+    },
+    "activity": {
+      "description": "What your team did over the last 90 days, and what was refused.",
+      "short": "Who did what."
+    }
+  },
+  "seats": {
+    "used": "{{used}} of {{limit}} seats used",
+    "none": "Your plan has no team seats",
+    "noneHint": "Upgrade your plan to invite people to your agency.",
+    "fullHint": "Every seat is taken. Upgrade your plan or remove someone to invite more.",
+    "hint_one": "Pending invitations count too: {{count}} is waiting to be accepted.",
+    "hint_other": "Pending invitations count too: {{count}} are waiting to be accepted.",
+    "upgrade": "Upgrade plan"
+  },
+  "members": {
+    "invite": "Invite",
+    "filterLabel": "Show",
+    "filter": {
+      "all": "All",
+      "active": "Active",
+      "invited": "Invited",
+      "suspended": "Suspended",
+      "removed": "Former"
+    },
+    "status": {
+      "invited": "Invited",
+      "expired": "Expired",
+      "active": "Active",
+      "suspended": "Suspended",
+      "removed": "Former"
+    },
+    "actionsLabel": "Member actions",
+    "actions": {
+      "edit": "Change access",
+      "resend": "Resend invitation",
+      "resendExpiredHint": "Sends a new link, valid for another 7 days.",
+      "revoke": "Revoke invitation",
+      "suspend": "Suspend",
+      "reinstate": "Reinstate",
+      "remove": "Remove from team"
+    },
+    "confirm": {
+      "reason": "Reason (optional, only you see it)",
+      "suspend": {
+        "title": "Suspend {{name}}?",
+        "body": "{{name}} is signed out of your agency straight away and can't come back until you reinstate them. Their seat stays taken.",
+        "action": "Suspend",
+        "done": "{{name}} is suspended."
+      },
+      "remove": {
+        "title": "Remove {{name}} from your team?",
+        "body": "{{name}} loses access to your agency straight away and their seat is freed. To bring them back, invite them again.",
+        "action": "Remove",
+        "done": "{{name}} was removed from your team."
+      },
+      "revoke": {
+        "title": "Revoke the invitation to {{name}}?",
+        "body": "The link stops working and the seat it was holding is freed.",
+        "action": "Revoke",
+        "done": "The invitation to {{name}} was revoked."
+      }
+    },
+    "suspendedBy": {
+      "plan_quota": "Suspended because your plan has fewer seats now. Upgrade to bring them back.",
+      "admin": "Suspended by Wi-Mall. Contact support to lift it."
+    },
+    "suspendedReason": {
+      "owner": "Suspended by you",
+      "plan_quota": "Suspended: over your plan's seat limit",
+      "admin": "Suspended by Wi-Mall",
+      "other": "Suspended"
+    },
+    "invitedUntil": "Invitation valid until {{date}}",
+    "expired": "The invitation expired. Resend it to send a new link.",
+    "endedOn": "Left the team on {{date}}",
+    "joined": "Joined {{date}}",
+    "allDepots": "All depots",
+    "someDepots_one": "{{count}} depot",
+    "someDepots_other": "{{count}} depots",
+    "noChannel": "Hasn't connected WhatsApp or Telegram, so gets no alerts there.",
+    "emptyTitle": "No one on your team yet",
+    "emptyBody": "Invite the people who dispatch, store and support for your agency. Each gets their own sign-in.",
+    "emptyFiltered": "No one matches this filter.",
+    "page": "Page {{page}} of {{pages}}",
+    "resent": "Invitation resent.",
+    "reinstated": "Access restored."
+  },
+  "access": {
+    "inviteTitle": "Invite to your team",
+    "inviteDescription": "They get a link to join your agency with the roles you choose.",
+    "editTitle": "Change access",
+    "editDescription": "Changes apply the next time they open a page.",
+    "channel": "Send the invitation by",
+    "channels": {
+      "email": "Email",
+      "whatsapp": "WhatsApp"
+    },
+    "emailLabel": "Email address",
+    "phoneLabel": "WhatsApp number",
+    "addressHint": "They accept with this address, either by signing in or by creating an account.",
+    "roles": "Roles",
+    "rolesCount": "{{count}} of {{max}} selected",
+    "accountantHint": "The Accountant role doesn't include your earnings and transactions. To let them see money, add a custom role that has \"View earnings\".",
+    "accountantAddRole": "Add \"{{name}}\"",
+    "accountantCreateRole": "Create a role for it",
+    "moneyRoleName": "Earnings viewer",
+    "moneyRoleDescription": "Sees the agency's earnings and transactions.",
+    "depots": "Where they work",
+    "depotsHint": "Shipments, stock and alerts are limited to the depots you choose.",
+    "allDepots": "All depots",
+    "someDepots": "Chosen depots",
+    "noDepots": "You have no depots yet. Add them under Account → Locations.",
+    "unnamedDepot": "Unnamed depot",
+    "extraTopics": "Extra alerts",
+    "extraTopicsHint": "Their roles already bring them the alerts for what they can do. Add others here.",
+    "linkNote": "The invitation link is valid for 7 days. You can resend it from the member list.",
+    "send": "Send invitation",
+    "save": "Save changes",
+    "invited": "Invitation sent.",
+    "deliveryFailed": "The invitation was created but couldn't be delivered. Try Resend from the member list.",
+    "updated": "Access updated."
+  },
+  "roles": {
+    "presetsTitle": "Ready-made roles",
+    "presetsDescription": "Set by Wi-Mall. Use them as they are, or build your own.",
+    "customTitle": "Your roles",
+    "customDescription": "Built from the permissions you choose.",
+    "customEmpty": "No custom roles yet",
+    "customEmptyBody": "Build a role when none of the ready-made ones fits.",
+    "new": "New role",
+    "custom": "Custom",
+    "financial": "Money",
+    "actionsLabel": "Role actions",
+    "heldBy_one": "Held by {{count}} member",
+    "heldBy_other": "Held by {{count}} members",
+    "inUse_one": "{{count}} member still holds it",
+    "inUse_other": "{{count}} members still hold it",
+    "deleteTitle": "Delete the role \"{{name}}\"?",
+    "deleteBody": "No one holds it any more. This can't be undone.",
+    "deleted": "\"{{name}}\" was deleted.",
+    "editor": {
+      "newTitle": "New role",
+      "editTitle": "Edit role",
+      "description": "A role is a set of permissions you can give to several people.",
+      "name": "Name",
+      "namePlaceholder": "e.g. Night dispatcher",
+      "descriptionLabel": "Description (optional)",
+      "permissions": "Permissions",
+      "permissionsHint": "Pick at least one. Permissions marked Money show earnings, cash or billing.",
+      "save": "Save role",
+      "created": "Role created.",
+      "updated": "Role updated."
+    }
+  },
+  "activity": {
+    "range": "Period",
+    "lastDays_one": "Last {{count}} day",
+    "lastDays_other": "Last {{count}} days",
+    "who": "Anyone",
+    "anyone": "Anyone",
+    "what": "Any permission",
+    "anyPermission": "Any permission",
+    "ownerOnly": "Team changes",
+    "empty": "Nothing in this period",
+    "emptyBody": "What your team does in the dashboard shows up here.",
+    "more": "Load more",
+    "actor": {
+      "owner": "You",
+      "member": "A team member",
+      "admin": "Wi-Mall ({{name}})",
+      "system": "Wi-Mall"
+    },
+    "outcome": {
+      "success": "Done",
+      "refused": "Refused",
+      "failed": "Failed"
+    },
+    "events": {
+      "invited": "invited {{name}}",
+      "invite_resent": "resent the invitation to {{name}}",
+      "invite_revoked": "revoked the invitation to {{name}}",
+      "invite_declined": "{{name}} declined the invitation",
+      "accepted": "{{name}} joined the team",
+      "roles_changed": "changed the roles of {{name}}",
+      "scope_changed": "changed the depots of {{name}}",
+      "topics_changed": "changed the alerts of {{name}}",
+      "suspended": "suspended {{name}}",
+      "reinstated": "reinstated {{name}}",
+      "removed": "removed {{name}} from the team",
+      "left": "{{name}} left the team",
+      "quota_suspended": "suspended {{name}}: over the plan's seat limit",
+      "quota_restored": "restored {{name}}: a seat became free",
+      "role_created": "created a custom role",
+      "role_updated": "edited a custom role",
+      "role_deleted": "deleted a custom role"
+    }
+  },
+  "permissions": {
+    "shipments": {
+      "read": { "label": "View shipments", "description": "See shipments, regions and delivery-fee proposals." },
+      "dispatch": { "label": "Dispatch shipments", "description": "Assign agents, change fees and act on shipments." }
+    },
+    "tracking": {
+      "view": { "label": "Live map", "description": "Follow agents and shipments on the live map." }
+    },
+    "agents": {
+      "read": { "label": "View agents", "description": "See the agents under contract and their history." },
+      "manage": { "label": "Manage agents", "description": "Find agents, propose and end contracts." }
+    },
+    "inventory": {
+      "manage": { "label": "Manage stock", "description": "Receive, count and move stock; answer stock requests." }
+    },
+    "vendors": {
+      "manage": { "label": "Manage vendors", "description": "Vendor connections, their products and storage statements." }
+    },
+    "magazin": {
+      "edit": { "label": "Edit agency profile", "description": "Store details, logo, depots and media library." }
+    },
+    "reviews": {
+      "reply": { "label": "Reply to reviews", "description": "Answer the reviews agents leave." }
+    },
+    "tickets": {
+      "manage": { "label": "Support tickets", "description": "Open, answer and close support tickets." }
+    },
+    "analytics": {
+      "read": { "label": "Analytics", "description": "Delivery activity and per-agent figures." }
+    },
+    "cod": {
+      "manage": { "label": "Cash on delivery", "description": "Agents' cash, deposits, remittances and COD limits." }
+    },
+    "money": {
+      "read": { "label": "View earnings", "description": "Earnings, payout history and transactions." }
+    },
+    "billing": {
+      "manage": { "label": "Billing", "description": "The agency's plan, payment methods and invoices." }
+    },
+    "payouts": {
+      "request": { "label": "Request payouts", "description": "Withdraw the earnings balance to the payout account." }
+    }
+  },
+  "presets": {
+    "manager": { "description": "Runs the agency day to day: everything except money." },
+    "dispatcher": { "description": "Assigns shipments and follows them on the map." },
+    "warehouse": { "description": "Receives, stores and counts stock." },
+    "accountant": { "description": "Follows activity and figures. Add a custom role for earnings." },
+    "support": { "description": "Answers tickets and reviews." }
+  },
+  "topics": {
+    "shipmentAssigned": "Shipments assigned to the agency",
+    "deliveryFeeProposals": "Delivery-fee proposals",
+    "connectionUpdated": "Vendor connection changes",
+    "contractUpdated": "Agent contract changes",
+    "stockRequestUpdates": "Stock requests",
+    "codDepositUpdates": "Cash deposits",
+    "codLimitUpdates": "COD limit changes",
+    "storageAlert": "Storage space alerts",
+    "payoutUpdates": "Payouts",
+    "planUpdates": "Plan and billing"
+  },
+  "invitation": {
+    "title": "Team invitation",
+    "joinTitle": "Join {{business}}",
+    "invitedBy": "{{name}} invited you to their team on Wi-Agency.",
+    "invitedGeneric": "You're invited to join this team on Wi-Agency.",
+    "asRoles": "As: {{roles}}",
+    "validUntil": "Valid until {{date}}",
+    "accept": "Accept invitation",
+    "decline": "Decline",
+    "retry": "Try again",
+    "invalidTitle": "This invitation isn't valid",
+    "invalidBody": "It may have expired, been revoked or already been used. Ask the person who invited you to send a new one.",
+    "declinedTitle": "Invitation declined",
+    "declinedBody": "You won't join this team. If you change your mind, ask for a new invitation.",
+    "joined": "You're on the team. Opening the dashboard…",
+    "signInWith": "Sign in with {{address}} to accept.",
+    "signInToAccept": "Sign in to accept",
+    "useOtherAccount": "Use another account",
+    "identifier": "Email or phone number",
+    "password": "Password",
+    "signInAndAccept": "Sign in and accept",
+    "createFor": "No Wi-Mall account for {{address}} yet. Create one to join.",
+    "displayName": "Your name",
+    "newPassword": "Choose a password",
+    "passwordRule": "At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol.",
+    "termsRequired": "Accept the terms to continue.",
+    "createAndJoin": "Create account and join"
+  },
+  "seat": {
+    "title": "Your seat",
+    "description": "The agency you work in, and your roles there. Only the owner can change them.",
+    "short": "Where you work.",
+    "joined": "Joined {{date}}",
+    "signInHint": "Your password and sign-in are your own:",
+    "securityLink": "Security settings",
+    "notFound": "We couldn't find your seat on this team.",
+    "notificationsTitle": "Your alerts",
+    "notificationsDescription": "Alerts for what your roles cover, at the depots you work at.",
+    "notificationsShort": "What reaches you.",
+    "optIn": "Receive this agency's alerts",
+    "notConnected": "Connect WhatsApp or Telegram, or turn on push, to receive alerts.",
+    "channels": {
+      "whatsapp": "WhatsApp",
+      "telegram": "Telegram",
+      "connected": "Connected",
+      "notConnected": "Not connected",
+      "connect": "Connect"
+    },
+    "push": {
+      "title": "Push on this device",
+      "on": "On",
+      "off": "Off",
+      "unavailable": "Not available on this device",
+      "enable": "Turn on",
+      "disable": "Turn off"
+    },
+    "localizationTitle": "Language and time zone",
+    "localizationDescription": "Used for your alerts. Leave them on the agency's setting to follow the owner's choice.",
+    "localizationShort": "How alerts read.",
+    "language": "Language",
+    "timezone": "Time zone",
+    "businessDefault": "Agency's setting",
+    "saved": "Saved.",
+    "leaveTitle": "Leave the team",
+    "leaveDescription": "You lose access to this agency. Your Wi-Mall account and your other workspaces stay.",
+    "leaveShort": "Stop working here.",
+    "leave": "Leave {{business}}",
+    "leaveConfirmTitle": "Leave {{business}}?",
+    "leaveConfirmBody": "You're signed out of this agency straight away. To come back, you'll need a new invitation.",
+    "leaveConfirm": "Leave",
+    "left": "You left {{business}}."
+  }
+}

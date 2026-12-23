@@ -13,9 +13,14 @@ interface OnboardingGuardProps {
      * a complete vendor goes to /dashboard.
      */
     requireComplete?: boolean;
+    /**
+     * Session required, onboarding step ignored — for screens that belong to
+     * neither the onboarding flow nor the dashboard (the workspace picker).
+     */
+    anyStep?: boolean;
 }
 
-export function OnboardingGuard({ children, requireComplete = false }: OnboardingGuardProps) {
+export function OnboardingGuard({ children, requireComplete = false, anyStep = false }: OnboardingGuardProps) {
     const { session, isInitializing, currentStep, initialize } = useOnboarding();
     const location = useLocation();
     const navigate = useNavigate();
@@ -32,8 +37,8 @@ export function OnboardingGuard({ children, requireComplete = false }: Onboardin
     // after a closure the two must not race to different screens.
     useEffect(() => {
         const handler = (event: Event) => {
-            const cause = (event as CustomEvent<{ code?: string } | undefined>).detail;
-            const { to, state } = signOutDestination(cause?.code);
+            const cause = (event as CustomEvent<{ code?: string; hint?: string } | undefined>).detail;
+            const { to, state } = signOutDestination(cause?.code, cause?.hint);
             navigate(to, { replace: true, state });
         };
         window.addEventListener('auth:logout', handler);
@@ -48,6 +53,10 @@ export function OnboardingGuard({ children, requireComplete = false }: Onboardin
     // Not authenticated
     if (!session) {
         return <Navigate to="/login" state={{ from: location }} replace />;
+    }
+
+    if (anyStep) {
+        return <>{children}</>;
     }
 
     if (requireComplete) {

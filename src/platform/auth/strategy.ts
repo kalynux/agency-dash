@@ -31,6 +31,14 @@ export interface AuthPaths {
   register: string;
   addRole: string;
   authMe: (role: string) => string;
+  /**
+   * Team accounts (api-doc/auth/workspaces.md). `workspace` and `handoffRedeem`
+   * are public — the ticket / code is the credential — and deliver a session
+   * exactly as `login` does; `switchWorkspace` needs a session.
+   */
+  workspace: string;
+  switchWorkspace: string;
+  handoffRedeem: string;
 }
 
 export interface AuthStrategy {
@@ -141,6 +149,9 @@ export const cookieAuthStrategy: AuthStrategy = {
     register: '/auth/register',
     addRole: '/auth/add-role',
     authMe: (role) => `/auth/auth-me/${role}`,
+    workspace: '/auth/workspace',
+    switchWorkspace: '/auth/switch-workspace',
+    handoffRedeem: '/auth/handoff/redeem',
   },
 };
 
@@ -233,6 +244,9 @@ export const bearerAuthStrategy: AuthStrategy = {
     register: '/auth/mobile/register',
     addRole: '/auth/mobile/add-role',
     authMe: (role) => `/auth/mobile/auth-me/${role}`,
+    workspace: '/auth/mobile/workspace',
+    switchWorkspace: '/auth/mobile/switch-workspace',
+    handoffRedeem: '/auth/mobile/handoff/redeem',
   },
 };
 

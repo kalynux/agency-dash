@@ -164,7 +164,9 @@
       "uploaded": "Uploaded",
       "after": "After",
       "before": "Before"
-    }
+    },
+    "uploadOnly": "You don't have access to the file library. Upload a new file instead.",
+    "uploadOnlyEmpty": "Files you upload here appear below, ready to pick."
   },
   "source": {
     "title": "Add a file",
@@ -188,5 +190,9 @@
     "body": "This file is safe, but your plan is full so it can’t be shown right now.",
     "action": "Manage your plan",
     "short": "Hidden — storage limit reached"
+  },
+  "noAccess": {
+    "title": "You don't have access",
+    "body": "The file library is open to team members who can edit the business profile. Ask the agency owner if you need it. You can still upload files wherever your work needs them."
   }
 }

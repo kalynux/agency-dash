@@ -12,6 +12,8 @@
 // Renders nothing while the roster is loading or failed to load: saying "you
 // have no agents" on the strength of an empty initial array would be a lie.
 
+import { useTeamContext } from '@/store/teamContext.store';
+import { PERMISSION } from '@/types/workspace.types';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Users } from 'lucide-react';
@@ -26,9 +28,13 @@ const ESTABLISHED: MembershipStatus[] = ['active', 'paused', 'suspended'];
 export function AgentContractNotice() {
   const { t } = useTranslation('account');
   const { roster, isLoading, error } = useAgentsRoster();
+  // A team member who cannot read the roster was never sent it: an empty list
+  // here says nothing about the agency's agents.
+  const canReadAgents = useTeamContext().can(PERMISSION.agentsRead);
 
   // `isLoading` also flips on every background poll; only the very first load
   // (an empty roster) should hide the card, or it would flicker every interval.
+  if (!canReadAgents) return null;
   if (error || (isLoading && roster.length === 0)) return null;
   if (roster.some((e) => ESTABLISHED.includes(e.membership.status))) return null;
 

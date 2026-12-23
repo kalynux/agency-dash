@@ -730,7 +730,31 @@
     "ROLE_CLOSURE_REQUEST_EXPIRED": "This closure request has expired or has already been answered.",
     "ROLE_CLOSURE_BLOCKED": "The agency can’t be closed yet. Settle the items listed first.",
     "ROLE_CLOSURE_ALREADY_PENDING": "A closure request is already waiting for this account.",
-    "ROLE_CLOSURE_ROLE_NOT_HELD": "This account doesn’t hold that role."
+    "ROLE_CLOSURE_ROLE_NOT_HELD": "This account doesn’t hold that role.",
+    "AUTH_WORKSPACE_UNAVAILABLE": "You can't open this workspace right now.",
+    "AUTH_WORKSPACE_TICKET_INVALID": "That took too long or was already used. Sign in again to choose a workspace.",
+    "AUTH_HANDOFF_CODE_INVALID": "This sign-in link has expired or was already used. Sign in again.",
+    "AUTH_TEAM_SESSION_INVALID": "Your team session is no longer valid. Sign in again.",
+    "AUTH_TEAM_MEMBER_SUSPENDED": "Your access to this agency has been suspended. Sign in to choose another workspace.",
+    "AUTH_TEAM_MEMBER_REMOVED": "You're no longer on this agency's team. Sign in to choose another workspace.",
+    "AUTH_TEAM_PERMISSION_FORBIDDEN": "You don't have access.",
+    "TEAM_ALREADY_MEMBER": "That person is already on your team, or already has a pending invitation.",
+    "TEAM_CANNOT_INVITE_SELF": "You can't invite yourself — you're the owner.",
+    "TEAM_WHATSAPP_INVITE_UNAVAILABLE": "WhatsApp invitations aren't available right now. Invite by email instead.",
+    "TEAM_INVITE_RESEND_LIMIT_REACHED": "This invitation has been resent as many times as allowed. Revoke it and invite again.",
+    "TEAM_INVITE_NOT_FOUND": "This invitation is no longer valid. It may have expired, been revoked or already been used.",
+    "TEAM_INVITE_ADDRESS_MISMATCH": "This invitation was sent to another account. Sign in with the address it was sent to.",
+    "TEAM_LOCATION_IN_USE": "Team members are limited to this depot. Change their locations first.",
+    "TEAM_LOCATION_UNKNOWN": "One of those depots no longer exists. Refresh and choose again.",
+    "TEAM_MEMBERS_REMAIN": "Your team still has members or pending invitations. Remove them first.",
+    "TEAM_MEMBER_NOT_FOUND": "That team member no longer exists. Refresh the list.",
+    "TEAM_MEMBER_STATUS_CONFLICT": "This member changed meanwhile. Refresh and try again.",
+    "TEAM_PERMISSION_OWNER_ONLY": "Only the owner can hold that permission.",
+    "TEAM_PERMISSION_UNKNOWN": "One of those permissions doesn't exist. Refresh and try again.",
+    "TEAM_ROLE_IN_USE": "Members still hold this role. Give them another role first.",
+    "TEAM_ROLE_NAME_TAKEN": "You already have a role with that name.",
+    "TEAM_ROLE_NOT_FOUND": "That role no longer exists. Refresh the list.",
+    "TEAM_SEAT_LIMIT_REACHED": "Your plan's team limit is reached. Upgrade the plan or remove someone first."
   },
   "detailed": {
     "EARNINGS_PAYOUT_BELOW_MINIMUM": {
@@ -766,6 +790,33 @@
       "not_lower": "Each new fee must be lower than the parcel's current fee ({{fee}}).",
       "empty": "Lower at least one fee, or decline the request.",
       "none_applied": "None of the new fees could be applied — the parcels may have been picked up meanwhile. Nothing was changed."
+    },
+    "AUTH_WORKSPACE_UNAVAILABLE": {
+      "business_unavailable": "This business is unavailable right now. Your other workspaces still work.",
+      "customer_only": "This is a shopper account. To shop, use the Wi-Mall website.",
+
+      "other_app": "Your workspaces are in another Wi-Mall app.",
+      "no_workspace": "There's no agency to sign in to on this account.",
+      "suspended": "Your access to this agency is suspended.",
+      "business_suspended": "This business is suspended."
+    },
+    "TEAM_SEAT_LIMIT_REACHED": {
+      "limit": "Your plan allows {{limit}} team seats and {{used}} are taken. Upgrade the plan or remove someone first."
+    },
+    "TEAM_LOCATION_IN_USE": {
+      "members": "These team members are limited to this depot: {{names}}. Change their locations first."
+    },
+    "TEAM_ROLE_IN_USE": {
+      "one": "1 member still holds this role. Give them another role first.",
+      "other": "{{count}} members still hold this role. Give them another role first."
+    },
+    "TEAM_MEMBERS_REMAIN": {
+      "one": "1 team member or invitation remains. Remove it first.",
+      "other": "{{count}} team members or invitations remain. Remove them first."
+    },
+    "TEAM_INVITE_ADDRESS_MISMATCH": {
+      "sign_in_with_invited_email": "This invitation was sent to another email address. Sign in with that address.",
+      "sign_in_with_invited_phone": "This invitation was sent to another phone number. Sign in with that number."
     }
   },
   "categories": {

@@ -116,6 +116,49 @@ const DETAILED: Record<string, (details: Record<string, unknown>) => DetailedMes
     typeof d.currentFee === 'number'
       ? { key: 'DELIVERY_FEE_PROPOSAL_DIRECTION_CHANGED.currentFee', context: { fee: formatCurrency(d.currentFee) } }
       : undefined,
+  // One code, several meanings, told apart by `details.hint` — a closed set of
+  // machine values, not free text (api-doc/auth/workspaces.md § Errors). The
+  // ones a person can act on get their own sentence; `team_workspace_required`
+  // and `own_workspace_required` fall back to the code's copy.
+  //   business_unavailable — the business owner is suspended (O-26);
+  //   customer_only — the only account is a shopper one: a former staff member
+  //                   (O-24) or an ordinary shopper, so never "now a shopper";
+  //   other_app — the person's workspaces are in another Wi-Mall app.
+  // The sign-in screen reads an unknown hint as other_app (`signInRefusalOf`).
+  AUTH_WORKSPACE_UNAVAILABLE: (d) =>
+    d.hint === 'business_unavailable' ||
+    d.hint === 'customer_only' ||
+    d.hint === 'other_app' ||
+    d.hint === 'no_workspace' ||
+    d.hint === 'suspended' ||
+    d.hint === 'business_suspended'
+      ? { key: `AUTH_WORKSPACE_UNAVAILABLE.${d.hint}` }
+      : undefined,
+  // Team accounts (api-doc/agency/team.md § Errors). Each names what refused, so
+  // the owner knows who to change before trying again.
+  TEAM_SEAT_LIMIT_REACHED: (d) =>
+    typeof d.limit === 'number' && typeof d.used === 'number'
+      ? {
+          key: 'TEAM_SEAT_LIMIT_REACHED.limit',
+          context: { limit: formatNumber(d.limit), used: formatNumber(d.used) },
+        }
+      : undefined,
+  // `members` is the people's names here (a depot being deleted or narrowed).
+  TEAM_LOCATION_IN_USE: (d) => {
+    const names = Array.isArray(d.members)
+      ? d.members.filter((m): m is string => typeof m === 'string' && m.trim() !== '')
+      : [];
+    return names.length > 0
+      ? { key: 'TEAM_LOCATION_IN_USE.members', context: { names: names.join(', ') } }
+      : undefined;
+  },
+  // …and a count on these two.
+  TEAM_ROLE_IN_USE: (d) => teamCount('TEAM_ROLE_IN_USE', d.members),
+  TEAM_MEMBERS_REMAIN: (d) => teamCount('TEAM_MEMBERS_REMAIN', d.members),
+  TEAM_INVITE_ADDRESS_MISMATCH: (d) =>
+    d.hint === 'sign_in_with_invited_email' || d.hint === 'sign_in_with_invited_phone'
+      ? { key: `TEAM_INVITE_ADDRESS_MISMATCH.${d.hint}` }
+      : undefined,
   // An answer to a combined-price request. `reason` says which rule refused;
   // `not_lower` also names the parcel's current fee. See api-doc/errors/README.md
   // § Combined delivery-price requests.
@@ -128,6 +171,14 @@ const DETAILED: Record<string, (details: Record<string, unknown>) => DetailedMes
       : undefined;
   },
 };
+
+/** `one`/`other` picked here, because `detailedMessage` checks the key exists. */
+function teamCount(code: string, members: unknown): DetailedMessage | undefined {
+  if (typeof members !== 'number' || members < 1) return undefined;
+  return members === 1
+    ? { key: `${code}.one` }
+    : { key: `${code}.other`, context: { count: formatNumber(members) } };
+}
 
 function detailedMessage(err: ApiError): DetailedMessage | undefined {
   const resolve = DETAILED[err.code];
@@ -214,6 +265,21 @@ export function isAuthError(err: unknown): boolean {
  */
 export function getErrorMessageForCode(code: string): string {
   return hasCode(code) ? translateCode(code) : getGenericErrorMessage();
+}
+
+/**
+ * True for a team-permission refusal — `403 AUTH_TEAM_PERMISSION_FORBIDDEN` — and,
+ * when `required` is given, only for that key. `details.required` is the key or
+ * the keys joined by `|` (or `"owner"`). Never a sign-out: show "You don't have
+ * access" where the refused thing would have been.
+ */
+export function isTeamPermissionError(err: unknown, required?: string): boolean {
+  if (!(err instanceof ApiError) || err.code !== 'AUTH_TEAM_PERMISSION_FORBIDDEN') return false;
+  if (!required) return true;
+  const d = err.details as { required?: unknown } | undefined;
+  // An older or terser answer without `required` is still this refusal.
+  if (!d || typeof d.required !== 'string') return true;
+  return d.required.split('|').includes(required);
 }
 
 /** The backend code behind an error, when there is one. */

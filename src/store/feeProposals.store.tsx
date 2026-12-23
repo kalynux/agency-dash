@@ -1,3 +1,5 @@
+import { usePermissionGate } from '@/store/teamContext.store';
+import { PERMISSION } from '@/types/workspace.types';
 import {
   createContext,
   useContext,
@@ -34,8 +36,11 @@ const FeeProposalsContext = createContext<FeeProposalsState | null>(null);
 export function FeeProposalsProvider({ children }: { children: ReactNode }) {
   const [pendingCount, setPendingCount] = useState(0);
   const inFlight = useRef(false);
+  // Team accounts: a staff session without the key is never sent the request.
+  const gate = usePermissionGate(PERMISSION.shipmentsRead);
 
   const refetch = useCallback(async () => {
+    if (gate !== 'yes') return;
     if (inFlight.current) return;
     inFlight.current = true;
     try {
@@ -46,16 +51,17 @@ export function FeeProposalsProvider({ children }: { children: ReactNode }) {
     } finally {
       inFlight.current = false;
     }
-  }, []);
+  }, [gate]);
 
   useEffect(() => {
     refetch();
+    if (gate !== 'yes') return;
     const interval = setInterval(() => {
       if (document.visibilityState === 'hidden') return;
       refetch();
     }, POLL_INTERVAL_MS);
     return () => clearInterval(interval);
-  }, [refetch]);
+  }, [refetch, gate]);
 
   return <FeeProposalsContext.Provider value={{ pendingCount, refetch }}>{children}</FeeProposalsContext.Provider>;
 }
