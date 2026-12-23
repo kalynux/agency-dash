@@ -58,6 +58,13 @@ export interface PricingPlan {
    * always read *live* usage/limit from `GET /files/storage`, never from here.
    */
   max_storage_bytes?: number | null;
+  /**
+   * Team accounts: staff seats the owner may fill — members plus pending
+   * invitations, the owner not counted. ⚠ `0` means NO staff, and it is never
+   * null (there is no "unlimited"). Optional only for a backend that predates it.
+   * See api-doc/agency/team.md § Seats.
+   */
+  max_team_members?: number;
   // Vendor-only fields — always `null` for agency plans. Kept optional for tolerance.
   max_active_products?: number | null;
   commission_percent?: number | null;

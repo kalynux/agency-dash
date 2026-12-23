@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { CalendarClock, Truck, Sparkles, Radio, AlertTriangle } from 'lucide-react';
+import { CalendarClock, Truck, Sparkles, Radio, AlertTriangle, UsersRound } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { sectionSurfaceClass } from '@/components/layout/PageContainer';
 import { Badge } from '@/components/ui/badge';
@@ -55,7 +55,9 @@ export function CurrentPlanCard({ data }: CurrentPlanCardProps) {
         </div>
       </CardHeader>
       <CardContent className="space-y-4 max-md:px-0">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {/* 2 × 2: the card is half the page wide on desktop, so four in a row
+            would crush the labels. */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Stat
             icon={<CalendarClock className="h-4 w-4" />}
             label={t('plan.renewsOrExpires')}
@@ -72,6 +74,17 @@ export function CurrentPlanCard({ data }: CurrentPlanCardProps) {
             icon={<Radio className="h-4 w-4" />}
             label={t('plan.liveTracking')}
             value={plan.live_tracking_enabled ? t('plan.included') : t('plan.notIncluded')}
+          />
+          {/* Team accounts: staff seats on this plan (`0` = no team management).
+              How many are taken is on Team → Members. */}
+          <Stat
+            icon={<UsersRound className="h-4 w-4" />}
+            label={t('plan.teamSeats')}
+            value={
+              (plan.max_team_members ?? 0) > 0
+                ? t('plan.teamSeatsValue', { count: plan.max_team_members })
+                : t('plan.notIncluded')
+            }
           />
         </div>
 

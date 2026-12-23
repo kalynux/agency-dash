@@ -37,9 +37,14 @@ function normalizeId<T extends { _id?: string; id?: string }>(item: T): T {
 
 // ─── Plans ──────────────────────────────────────────────────────────────────────
 
+/**
+ * The plans an agency can buy today. `GET /agency/plans` returns ACTIVE plans
+ * only; a row that still says `is_active: false` is dropped here as well, so a
+ * tier that is defined but not on sale is never shown.
+ */
 export async function fetchPlans(): Promise<PricingPlan[]> {
   const res = await api.get<PlansResponse>(`${BASE}/plans`);
-  return res.data.map(normalizeId);
+  return res.data.filter((plan) => plan.is_active !== false).map(normalizeId);
 }
 
 export async function fetchCurrentPlan(): Promise<CurrentPlanData> {

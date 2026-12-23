@@ -82,6 +82,11 @@ export function PlansCatalog({ plans, current, onBuy }: PlansCatalogProps) {
                   })}
                 </Feature>
                 {plan.live_tracking_enabled && <Feature>{t('plans.liveTrackingIncluded')}</Feature>}
+                {/* Team accounts: staff seats, the owner not counted. `0` means the
+                    plan has no team management, so it is not listed as a benefit. */}
+                {typeof plan.max_team_members === 'number' && plan.max_team_members > 0 && (
+                  <Feature>{t('plans.teamSeats', { count: plan.max_team_members })}</Feature>
+                )}
                 {/* Storage caps are per-plan and admin-editable — only advertise one when the plan actually carries it. */}
                 {typeof plan.max_storage_bytes === 'number' && plan.max_storage_bytes > 0 && (
                   <Feature>
