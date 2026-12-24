@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useForm, useWatch, Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, ExternalLink, Loader2, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, Bike, ExternalLink, Loader2, ShoppingBag, Store, type LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { AuthError, AuthLink, AuthShell } from '@/components/auth/AuthShell';
@@ -21,7 +21,7 @@ import { signedOutError } from '@/lib/roleClosure';
 import { handoffAppKey, openHandoff } from '@/lib/handoff';
 import { openExternal } from '@/platform/browser';
 import { MAIN_SITE_LINKS, mainSiteLoginUrl } from '@/config/mainSite';
-import { signInRefusalOf } from '@/types/api';
+import { elsewhereAppsOf, signInRefusalOf, type ElsewhereApp } from '@/types/api';
 import type { Handoff, SignInResult, Workspace } from '@/types/workspace.types';
 import {
   OUTCOME_MESSAGE,
@@ -99,12 +99,16 @@ export function Login() {
   const [apiError, setApiError] = useState<string | null>(null);
   /**
    * The refusal said there is nothing to open in this app, and where to go
-   * instead (`signInRefusalOf`): `customer_only` → the storefront (a shopper
-   * account — a former team member, O-24, or an ordinary shopper);
-   * `other_app` → the main site's sign-in, which lists every workspace and hands
-   * the person to the app that holds theirs.
+   * instead (`signInRefusalOf`): `customer_only` (a shopper account — a former
+   * team member, O-24, or an ordinary shopper) or `other_app`. Since 2026-12-24
+   * it also names the apps (`elsewhereAppsOf`), one button each; without them
+   * the generic link stays — the storefront, or the main site's sign-in, which
+   * lists every workspace and hands the person to the app that holds theirs.
    */
-  const [elsewhere, setElsewhere] = useState<'customer_only' | 'other_app' | null>(null);
+  const [elsewhere, setElsewhere] = useState<{
+    refusal: 'customer_only' | 'other_app';
+    apps: ElsewhereApp[];
+  } | null>(null);
   const [choice, setChoice] = useState<WorkspaceChoice | null>(null);
   const [picking, setPicking] = useState<string | null>(null);
   /** A handoff whose app the server has no address for — "open that app". */
@@ -214,7 +218,7 @@ export function Login() {
    */
   const phraseSignInError = (err: unknown, overrides?: Record<string, string>) => {
     const refusal = signInRefusalOf(err);
-    setElsewhere(refusal ?? null);
+    setElsewhere(refusal ? { refusal, apps: elsewhereAppsOf(err) } : null);
     return getApiErrorMessage(
       err,
       refusal
@@ -439,8 +443,10 @@ export function Login() {
           message={t('workspace.handoffNoUrl', { app: t(handoffAppKey(handoffElsewhere.app)) })}
         />
       )}
-      {/* Nothing to open in this app — a way to where the person's account is. */}
-      {elsewhere === 'customer_only' && (
+      {/* Nothing to open in this app — a way to where the person's account is:
+          one entry per app the server named, else the generic link. */}
+      {elsewhere && elsewhere.apps.length > 0 && <ElsewhereApps apps={elsewhere.apps} />}
+      {elsewhere?.refusal === 'customer_only' && elsewhere.apps.length === 0 && (
         <Button
           type="button"
           variant="outline"
@@ -451,7 +457,7 @@ export function Login() {
           {t('shopper.storefront')}
         </Button>
       )}
-      {elsewhere === 'other_app' && (
+      {elsewhere?.refusal === 'other_app' && elsewhere.apps.length === 0 && (
         <Button
           type="button"
           variant="outline"
@@ -583,5 +589,58 @@ export function Login() {
         />
       )}
     </AuthShell>
+  );
+}
+
+type ElsewhereKind = 'vendor' | 'agent' | 'customer' | 'other';
+
+const ELSEWHERE_ICON: Record<ElsewhereKind, LucideIcon> = {
+  vendor: Store,
+  agent: Bike,
+  customer: ShoppingBag,
+  other: ExternalLink,
+};
+
+function elsewhereKind(app: string): ElsewhereKind {
+  return app === 'vendor' || app === 'agent' || app === 'customer' ? app : 'other';
+}
+
+/**
+ * The apps a sign-in refusal named (`details.apps`): a button to each one's
+ * plain sign-in address, or — when the server has no address for it — the app
+ * named in plain text. The link carries no code; the person signs in again there.
+ */
+function ElsewhereApps({ apps }: { apps: ElsewhereApp[] }) {
+  const { t } = useTranslation('auth');
+  return (
+    <div className="mb-4 space-y-2">
+      {apps.map(({ app, url }) => {
+        const kind = elsewhereKind(app);
+        const Icon = ELSEWHERE_ICON[kind];
+        const name = t(handoffAppKey(app));
+        return url ? (
+          <Button
+            key={app}
+            type="button"
+            variant="outline"
+            className="h-11 w-full"
+            onClick={() => void openExternal(url)}
+          >
+            <Icon className={kind === 'other' ? 'size-4 rtl:-scale-x-100' : 'size-4'} />
+            {t(`shopper.open.${kind}`)}
+          </Button>
+        ) : (
+          <p
+            key={app}
+            className="flex items-start gap-2 rounded-md border border-dashed px-3 py-2.5 text-sm text-muted-foreground"
+          >
+            <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
+            {kind === 'customer'
+              ? t('shopper.noUrl.customer', { app: name })
+              : t('shopper.noUrl.workspace', { app: name })}
+          </p>
+        );
+      })}
+    </div>
   );
 }

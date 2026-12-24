@@ -652,6 +652,54 @@ export function signInRefusalOf(err: unknown): 'customer_only' | 'other_app' | u
   return NOT_ELSEWHERE_HINTS.has(hint) ? undefined : 'other_app';
 }
 
+/**
+ * One app where the person DOES have a workspace, as a sign-in refusal names it
+ * (`details.apps`, since 2026-12-24 — api-doc/auth/workspaces.md, D-3).
+ *
+ * `app` is `vendor` · `agent` · `customer` (the website) — or a value this build
+ * doesn't know yet, kept so it can still be named generically. `url` is the
+ * app's plain sign-in address (no code: the person signs in again there), or
+ * `null` when the server has none configured — then name the app without a link.
+ */
+export interface ElsewhereApp {
+  app: string;
+  url: string | null;
+}
+
+/** Only an http(s) address is opened; anything else is treated as "no link". */
+function safeAppUrl(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  try {
+    const { protocol } = new URL(value);
+    return protocol === 'https:' || protocol === 'http:' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The `details.apps` of a sign-in refusal (`other_app` / `customer_only`), in
+ * the server's order — business apps first, the website last. Empty when the
+ * refusal carries none (an older server), so the caller can fall back to the
+ * generic link. The agency app is never listed by contract; dropped here anyway,
+ * since a button that sends someone back to this screen would be a loop.
+ */
+export function elsewhereAppsOf(err: unknown): ElsewhereApp[] {
+  if (!signInRefusalOf(err)) return [];
+  const apps = ((err as ApiError).details as { apps?: unknown }).apps;
+  if (!Array.isArray(apps)) return [];
+  const seen = new Set<string>();
+  const out: ElsewhereApp[] = [];
+  for (const entry of apps) {
+    if (!entry || typeof entry !== 'object') continue;
+    const { app, url } = entry as { app?: unknown; url?: unknown };
+    if (typeof app !== 'string' || !app || app === 'agency' || seen.has(app)) continue;
+    seen.add(app);
+    out.push({ app, url: safeAppUrl(url) });
+  }
+  return out;
+}
+
 /** True for a workspace refusal that ends the session it arrived on (see above). */
 export function isSessionEndingWorkspaceRefusal(err: { code: string; details?: unknown }): boolean {
   const hint = workspaceHintOf(err);

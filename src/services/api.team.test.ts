@@ -10,7 +10,13 @@
  */
 import { describe, it, expect } from 'vitest';
 import { classifyAuthError } from './api';
-import { ApiError, isSessionEndingWorkspaceRefusal, signInRefusalOf, workspaceHintOf } from '@/types/api';
+import {
+    ApiError,
+    elsewhereAppsOf,
+    isSessionEndingWorkspaceRefusal,
+    signInRefusalOf,
+    workspaceHintOf,
+} from '@/types/api';
 import { getApiErrorMessage, isTeamPermissionError } from '@/lib/errors';
 import { signOutDestination, signedOutError } from '@/lib/roleClosure';
 import { visibleNav, PRIMARY_NAV } from '@/config/navigation';
@@ -97,6 +103,48 @@ describe('workspace hints', () => {
         expect(refusal()).toBeUndefined();
         expect(signInRefusalOf(err(403, 'AUTH_TEAM_PERMISSION_FORBIDDEN', { hint: 'other_app' }))).toBeUndefined();
         expect(signInRefusalOf(new Error('network'))).toBeUndefined();
+    });
+
+    it('names the apps the person has a workspace in (2026-12-24)', () => {
+        const refused = (details: unknown) => elsewhereAppsOf(err(403, 'AUTH_WORKSPACE_UNAVAILABLE', details));
+        expect(
+            refused({
+                hint: 'other_app',
+                apps: [
+                    { app: 'vendor', url: 'https://vendor.wi-mall.com' },
+                    { app: 'agent', url: null },
+                    { app: 'customer', url: 'https://wi-mall.com' },
+                ],
+            }),
+        ).toEqual([
+            { app: 'vendor', url: 'https://vendor.wi-mall.com' },
+            { app: 'agent', url: null },
+            { app: 'customer', url: 'https://wi-mall.com' },
+        ]);
+        expect(refused({ hint: 'customer_only', apps: [{ app: 'customer', url: 'https://wi-mall.com' }] })).toEqual([
+            { app: 'customer', url: 'https://wi-mall.com' },
+        ]);
+        // An older server sends no list — the caller falls back to the generic link.
+        expect(refused({ hint: 'other_app' })).toEqual([]);
+        // Never this app, never twice, never a non-http link, never a malformed entry.
+        expect(
+            refused({
+                hint: 'other_app',
+                apps: [
+                    { app: 'agency', url: 'https://agency.wi-mall.com' },
+                    { app: 'vendor', url: 'javascript:alert(1)' },
+                    { app: 'vendor', url: 'https://vendor.wi-mall.com' },
+                    { url: 'https://x.example' },
+                    null,
+                    { app: 'future', url: 'https://future.wi-mall.com' },
+                ],
+            }),
+        ).toEqual([
+            { app: 'vendor', url: null },
+            { app: 'future', url: 'https://future.wi-mall.com' },
+        ]);
+        // Only on a refusal that points elsewhere.
+        expect(refused({ hint: 'no_workspace', apps: [{ app: 'vendor', url: 'https://vendor.wi-mall.com' }] })).toEqual([]);
     });
 
     it('carries the hint from the logout event to the sign-in screen', () => {
