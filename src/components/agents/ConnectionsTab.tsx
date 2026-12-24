@@ -1,5 +1,5 @@
 import { formatNumber } from '@/lib/format';
-import { useMemo, useState } from 'react';
+import { Children, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Loader2, Star, User, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -82,6 +82,24 @@ const DISPATCH_STYLE: Record<DispatchState, { dot: string; text: string }> = {
  * row only explains a "no" — and when it can't (online and free, yet not
  * eligible), the failing rule is one the row doesn't carry, so it says so.
  */
+/**
+ * One line of a row's meta: whatever items are present, dot-separated, never
+ * wrapping. An item that is absent (`null` / `false`) takes its dot with it.
+ */
+function MetaLine({ children }: { children: ReactNode }) {
+  const items = Children.toArray(children);
+  if (items.length === 0) return null;
+  return (
+    <div className="flex min-w-0 items-center gap-1.5 overflow-hidden">
+      {items.flatMap((item, i) =>
+        i === 0
+          ? [item]
+          : [<span key={`sep-${i}`} aria-hidden className="flex-shrink-0 opacity-40">·</span>, item],
+      )}
+    </div>
+  );
+}
+
 function dispatchState(entry: RosterEntry, eligibleIds: Set<string>): DispatchState {
   if (eligibleIds.has(entry.agent.id)) return 'ready';
   const availability = String(entry.agent.availability);
@@ -273,7 +291,7 @@ export function ConnectionsTab({ onContractChange, openContractId }: Connections
           </p>
         </div>
       ) : (
-        <div className="-mx-4 divide-y border-y sm:-mx-6 md:mx-0 md:space-y-2 md:divide-y-0 md:border-y-0">
+        <div className="-mx-4 divide-y border-b sm:-mx-6 md:mx-0 md:space-y-2 md:divide-y-0 md:border-b-0">
           {filtered.map((entry) => {
             const { membership, agent, cashHeld } = entry;
             const VehicleIcon = getVehicleIcon(agent.vehicleInfo?.vehicle_type);
@@ -327,14 +345,15 @@ export function ConnectionsTab({ onContractChange, openContractId }: Connections
                           className="flex-shrink-0 text-[10px]"
                         />
                       </div>
-                      {/* One line, never two: the meta wrapping onto a third and
-                          fourth row is what made this list feel like a stack of
-                          blocks. The vehicle is what gives way when it is tight. */}
-                      <div className="mt-0.5 flex items-center gap-1.5 overflow-hidden text-xs text-muted-foreground">
-                        {/* First, because it is what a dispatcher scans the list
-                            for; it keeps its width and the vehicle gives way. */}
-                        {dispatch && (
-                          <>
+                      {/* Two fixed lines, each one line tall. A single line cut
+                          every item to a stub on a phone ("U. · 92 · 3… · H…");
+                          letting it wrap freely made the third and fourth rows
+                          that turned the list into a stack of blocks. So: what a
+                          dispatcher scans for first, then who they are on the road. Cash held
+                          never truncates (it is money); the workload gives way. */}
+                      <div className="mt-0.5 space-y-0.5 text-xs text-muted-foreground">
+                        <MetaLine>
+                          {dispatch && (
                             <span
                               className={cn(
                                 'flex flex-shrink-0 items-center gap-1 font-medium',
@@ -354,52 +373,46 @@ export function ConnectionsTab({ onContractChange, openContractId }: Connections
                               />
                               {t(`connections.dispatch.${dispatch}` as 'connections.dispatch.ready')}
                             </span>
-                            <span aria-hidden className="flex-shrink-0 opacity-40">·</span>
-                          </>
-                        )}
-                        <VehicleIcon className="w-3 h-3 flex-shrink-0" />
-                        <span className="truncate">
-                          {agent.vehicleInfo
-                            ? formatVehicleType(agent.vehicleInfo.vehicle_type)
-                            : t('common:values.notAvailable')}
-                          {/* The plate is what picks one bike out of five in a yard. */}
-                          {agent.vehicleInfo?.plate_number && (
-                            <span className="ms-1 font-mono">{agent.vehicleInfo.plate_number}</span>
                           )}
-                        </span>
-                        {/* The swatch only when we can actually draw it. */}
-                        {vehicleColorSwatch(agent.vehicleInfo?.color) && (
-                          <span
-                            aria-hidden
-                            className="h-2.5 w-2.5 flex-shrink-0 rounded-full border"
-                            style={{ backgroundColor: vehicleColorSwatch(agent.vehicleInfo?.color)! }}
-                          />
-                        )}
-                        <span aria-hidden className="flex-shrink-0 opacity-40">·</span>
-                        <span className="flex flex-shrink-0 items-center gap-1">
-                          <Star className="w-3 h-3 text-gold-500 fill-gold-400" />
-                          {agent.trustScore}
-                        </span>
-                        {membership.status === 'active' && (
-                          <>
-                            <span aria-hidden className="flex-shrink-0 opacity-40">·</span>
+                          {cashHeld > 0 && (
+                            <span className="flex-shrink-0 text-warning-700">
+                              {t('connections.holdsCash', { amount: formatNumber(cashHeld) })}
+                            </span>
+                          )}
+                          {membership.status === 'active' && (
                             <AgentWorkload
                               active={agent.activeShipmentCount}
                               forYou={agent.activeShipmentsForYou}
                               className="min-w-0 truncate"
                             />
-                          </>
-                        )}
-                        {cashHeld > 0 && (
-                          <>
-                            <span aria-hidden className="flex-shrink-0 opacity-40">·</span>
-                            {/* Truncates rather than clipping mid-word when the
-                                row is narrow (the terms icon costs 40px). */}
-                            <span className="min-w-0 truncate text-warning-700">
-                              {t('connections.holdsCash', { amount: formatNumber(cashHeld) })}
+                          )}
+                        </MetaLine>
+                        <MetaLine>
+                          <span className="flex min-w-0 items-center gap-1.5">
+                            <VehicleIcon className="w-3 h-3 flex-shrink-0" />
+                            <span className="truncate">
+                              {agent.vehicleInfo
+                                ? formatVehicleType(agent.vehicleInfo.vehicle_type)
+                                : t('common:values.notAvailable')}
+                              {/* The plate is what picks one bike out of five in a yard. */}
+                              {agent.vehicleInfo?.plate_number && (
+                                <span className="ms-1 font-mono">{agent.vehicleInfo.plate_number}</span>
+                              )}
                             </span>
-                          </>
-                        )}
+                            {/* The swatch only when we can actually draw it. */}
+                            {vehicleColorSwatch(agent.vehicleInfo?.color) && (
+                              <span
+                                aria-hidden
+                                className="h-2.5 w-2.5 flex-shrink-0 rounded-full border"
+                                style={{ backgroundColor: vehicleColorSwatch(agent.vehicleInfo?.color)! }}
+                              />
+                            )}
+                          </span>
+                          <span className="flex flex-shrink-0 items-center gap-1">
+                            <Star className="w-3 h-3 text-gold-500 fill-gold-400" />
+                            {agent.trustScore}
+                          </span>
+                        </MetaLine>
                       </div>
                     </div>
                   </button>

@@ -254,7 +254,7 @@ export function PageSection({ title, description, actions, children, className }
  * keep them in sync. Pair with `<CardContent className="p-0">`.
  */
 export const listSurfaceClass =
-  '-mx-4 rounded-none border-x-0 py-0 shadow-none sm:-mx-6 md:mx-0 md:rounded-xl md:border-x md:py-6 md:shadow-sm';
+  '-mx-4 rounded-none border-x-0 border-t-0 py-0 shadow-none sm:-mx-6 md:mx-0 md:rounded-xl md:border-x md:border-t md:py-6 md:shadow-sm';
 
 /**
  * Mobile-flush *section* surface, applied to the `<Card>` that wraps one block

@@ -9,8 +9,6 @@
     "pendingEarningsHint": "Clearing — not withdrawable yet",
     "alsoAvailable": "{{amount}} ready to withdraw",
     "alsoPending": "{{amount}} still pending",
-    "shipmentsNeedingAction": "Shipments Needing Action",
-    "shipmentsNeedingActionHint": "Awaiting your dispatch",
     "codOwed": "Owed to Platform (COD)",
     "codOwedHint": "Cash to remit",
     "agentsOnRoster": "Agents on Roster",
@@ -43,9 +41,7 @@
     "cashDeclarationsBadge": "2-day SLA",
     "shipments_one": "{{count}} shipment needs action",
     "shipments_other": "{{count}} shipments need action",
-    "shipmentsBadge": "Shipments",
     "vendorRequests_one": "{{count}} vendor connection request",
-    "vendorRequests_other": "{{count}} vendor connection requests",
-    "vendorRequestsBadge": "Vendors"
+    "vendorRequests_other": "{{count}} vendor connection requests"
   }
 }

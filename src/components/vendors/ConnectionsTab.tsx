@@ -77,8 +77,20 @@ function ReasonPopover({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
+      {/* The trigger only opens the confirm step, so it stays quiet: a solid red
+          "Terminate" on every active row made ending a relationship the loudest
+          thing in the list. The red fill is kept for the confirm button inside. */}
       <PopoverTrigger asChild>
-        <Button size="sm" variant={variant ?? 'outline'}>{triggerLabel}</Button>
+        <Button
+          size="sm"
+          variant="outline"
+          className={cn(
+            variant === 'destructive' &&
+              'border-destructive/30 text-destructive hover:border-destructive/50 hover:bg-destructive/5 hover:text-destructive',
+          )}
+        >
+          {triggerLabel}
+        </Button>
       </PopoverTrigger>
       <PopoverContent className="w-64 space-y-2" align="end">
         <Textarea
@@ -353,7 +365,7 @@ export function ConnectionsTab({ onConnectionChange }: ConnectionsTabProps) {
           </p>
         </div>
       ) : (
-        <div className="-mx-4 divide-y border-y sm:-mx-6 md:mx-0 md:space-y-2 md:divide-y-0 md:border-y-0">
+        <div className="-mx-4 divide-y border-b sm:-mx-6 md:mx-0 md:space-y-2 md:divide-y-0 md:border-b-0">
           {filtered.map((connection) => {
             const profile = connection.counterpartyProfile;
             const realName = realNameFor(connection);

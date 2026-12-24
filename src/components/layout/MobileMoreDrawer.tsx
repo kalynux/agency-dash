@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, ChevronDown, Settings, Truck } from 'lucide-react';
-import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { useNotifications } from '@/store/notifications.store';
 import { useOnboarding } from '@/onboarding/store/onboarding.store';
@@ -155,11 +155,12 @@ export function MobileMoreDrawer({ open, onOpenChange }: MobileMoreDrawerProps) 
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="h-[85vh] p-0 rounded-t-2xl">
+      <SheetContent side="bottom" className="h-[85vh] p-0 rounded-t-2xl" aria-describedby={undefined}>
         <div className="flex flex-col h-full">
           {/* Header */}
           <div className="px-4 py-4 border-b flex-shrink-0">
-            <h2 className="text-xl font-bold">{t('mobile.more')}</h2>
+            {/* The dialog's own title, so a screen reader names the sheet. */}
+            <SheetTitle className="text-xl font-bold">{t('mobile.more')}</SheetTitle>
           </div>
 
           <div className="flex-1 overflow-y-auto min-h-0">

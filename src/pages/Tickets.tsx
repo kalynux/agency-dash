@@ -371,7 +371,7 @@ export function Tickets() {
           </div>
 
           {/* Mobile: full-bleed rows, separated by a line rather than framed */}
-          <div className="-mx-4 divide-y border-y sm:-mx-6 md:hidden">
+          <div className="-mx-4 divide-y border-b sm:-mx-6 md:hidden">
             {filtered.map((ticket) => (
               <button
                 key={ticket.id}
@@ -520,7 +520,7 @@ function LockGlyph() {
 
 function TicketListSkeleton() {
   return (
-    <div className="-mx-4 border-y sm:-mx-6 md:mx-0 md:overflow-hidden md:rounded-lg md:border">
+    <div className="-mx-4 border-b sm:-mx-6 md:mx-0 md:overflow-hidden md:rounded-lg md:border">
       {Array.from({ length: 6 }).map((_, i) => (
         <div key={i} className="flex items-center gap-4 border-b p-4 last:border-0">
           <Skeleton className="h-9 w-9 rounded-lg" />

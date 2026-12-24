@@ -9,8 +9,6 @@
     "pendingEarningsHint": "En cours de validation — pas encore retirables",
     "alsoAvailable": "{{amount}} prêts à être retirés",
     "alsoPending": "{{amount}} encore en attente",
-    "shipmentsNeedingAction": "Expéditions à traiter",
-    "shipmentsNeedingActionHint": "En attente de votre affectation",
     "codOwed": "Dû à la plateforme (COD)",
     "codOwedHint": "Espèces à reverser",
     "agentsOnRoster": "Livreurs sous contrat",
@@ -45,10 +43,8 @@
     "shipments_one": "{{count}} expédition à traiter",
     "shipments_many": "{{count}} expéditions à traiter",
     "shipments_other": "{{count}} expéditions à traiter",
-    "shipmentsBadge": "Expéditions",
     "vendorRequests_one": "{{count}} demande de connexion vendeur",
     "vendorRequests_many": "{{count}} demandes de connexion vendeur",
-    "vendorRequests_other": "{{count}} demandes de connexion vendeur",
-    "vendorRequestsBadge": "Vendeurs"
+    "vendorRequests_other": "{{count}} demandes de connexion vendeur"
   }
 }

@@ -2,10 +2,8 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   Wallet,
-  Hourglass,
   Truck,
   Banknote,
-  Users,
   ArrowRight,
   ArrowUpRight,
   Ticket as TicketIcon,
@@ -17,7 +15,6 @@ import {
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ShipmentStatusBadge } from '@/components/shipments/ShipmentStatusBadge';
 import { ActivationNotice } from '@/components/common/ActivationNotice';
@@ -43,42 +40,36 @@ import { PERMISSION } from '@/types/workspace.types';
 import { SectionHeading } from '@/components/common/InfoHint';
 import { formatCurrency, formatNumber } from '@/lib/format';
 
-type MetricAccent = 'emerald' | 'blue' | 'gold';
-
-const ACCENT_TILE: Record<MetricAccent, string> = {
-  emerald: 'bg-primary/10 text-primary',
-  blue: 'bg-info-500/10 text-info-700 dark:text-info-500',
-  gold: 'bg-gold-500/15 text-gold-700 dark:text-gold-400',
-};
-
 interface MetricCardProps {
   title: string;
   value: string;
-  icon: React.ElementType;
   isLoading?: boolean;
   onClick?: () => void;
   hint?: string;
-  accent?: MetricAccent;
   hero?: boolean;
+  className?: string;
 }
 
 /**
- * Title + icon on one row, the figure beneath it — the same stack for the hero
- * and the supporting tiles. Two of these sit side by side on a phone, so the
- * label can't share a row with the value: it would leave the amount ~70px to
- * render in. Everything steps up a size from `sm:`.
+ * Label, figure, one line of context — the same stack for the hero and the
+ * supporting tiles.
+ *
+ * The hero is the one filled surface on the screen (money first). The others
+ * are cards from `md:` up and flat cells on a phone, where they sit in a
+ * hairline grid instead of two framed boxes squeezed into the gutter. No icon
+ * tiles: the label already says what the figure is, and four tinted squares
+ * were decoration competing with the numbers.
  */
-function MetricCard({ title, value, icon: Icon, isLoading, onClick, hint, accent = 'emerald', hero }: MetricCardProps) {
+function MetricCard({ title, value, isLoading, onClick, hint, hero, className }: MetricCardProps) {
   return (
     <Card
       className={cn(
-        // The Card's own `py-6` doubles up with the content padding; drop it on
-        // phones so four tiles in a 2×2 don't cost a screenful of whitespace.
-        'cursor-pointer py-0 outline-none transition-all hover:-translate-y-0.5 md:py-6',
-        'focus-visible:ring-[3px] focus-visible:ring-ring/50 active:translate-y-0',
+        'cursor-pointer gap-0 py-0 outline-none transition-all',
+        'focus-visible:ring-[3px] focus-visible:ring-ring/50',
         hero
-          ? 'relative overflow-hidden border-0 bg-brand-gradient text-white shadow-brand'
-          : 'hover:shadow-lg',
+          ? 'relative overflow-hidden border-0 bg-brand-gradient text-white shadow-brand md:hover:-translate-y-0.5'
+          : 'max-md:rounded-none max-md:border-0 max-md:bg-background max-md:shadow-none max-md:active:bg-muted md:hover:-translate-y-0.5 md:hover:shadow-lg',
+        className,
       )}
       onClick={onClick}
       // A tile is a link to the screen behind its figure — reachable by keyboard
@@ -97,46 +88,43 @@ function MetricCard({ title, value, icon: Icon, isLoading, onClick, hint, accent
       }
     >
       {hero && <div className="pointer-events-none absolute inset-0 bg-brand-sheen" />}
-      <CardContent className="relative p-4 sm:p-6">
-        <div className="flex items-start justify-between gap-2">
-          <p
-            className={cn(
-              'text-xs font-medium leading-snug sm:text-sm',
-              hero ? 'text-white/80' : 'text-muted-foreground',
-            )}
-          >
-            {title}
-          </p>
-          <div
-            className={cn(
-              'flex-shrink-0 rounded-lg p-2 sm:rounded-xl sm:p-2.5',
-              hero ? 'bg-white/15 backdrop-blur-sm' : ACCENT_TILE[accent],
-            )}
-          >
-            <Icon className={cn('h-4 w-4 sm:h-5 sm:w-5', hero && 'text-white')} />
-          </div>
-        </div>
+      <CardContent className={cn('relative p-4 md:p-5 xl:p-6', !hero && 'max-md:px-4 max-md:py-3.5')}>
+        <p
+          className={cn(
+            'flex items-center justify-between gap-2 text-xs font-medium leading-snug sm:text-sm',
+            hero ? 'text-white/80' : 'text-muted-foreground',
+          )}
+        >
+          {title}
+          {hero && <ArrowUpRight className="h-4 w-4 flex-shrink-0 rtl:-scale-x-100" />}
+        </p>
         {isLoading ? (
-          <Skeleton className={cn('mt-4 h-7 w-24 sm:mt-5 sm:h-8 sm:w-36', hero && 'bg-white/25')} />
+          <Skeleton className={cn('mt-3 h-7 w-24 sm:h-8 sm:w-36', hero && 'bg-white/25')} />
         ) : (
           // Half a phone screen is not always enough for a seven-figure amount.
-          // Wrap rather than truncate — the grid stretches every tile to the
-          // tallest row, so a second line costs nothing and keeps the figure whole.
-          <p className="mt-4 break-words font-numeric text-base font-bold tracking-tight sm:mt-5 sm:text-2xl">
+          // Wrap rather than truncate — the grid stretches every cell to the
+          // tallest one, so a second line costs nothing and keeps the figure whole.
+          // The formatted amount is ONE word (the currency and the digits are
+          // joined by a no-break space), so a tile too narrow for it splits the
+          // digits; from `md:` to `xl:` three tiles share a tablet's width,
+          // hence the smaller step there.
+          <p
+            className={cn(
+              'mt-2 break-words font-numeric font-bold tracking-tight md:mt-4 md:text-xl xl:text-2xl',
+              hero ? 'text-2xl' : 'text-lg',
+            )}
+          >
             {value}
           </p>
         )}
         {hint && (
           <p
             className={cn(
-              'mt-1.5 flex items-center gap-1 text-[11px] font-medium sm:text-xs',
+              'mt-1 line-clamp-2 text-xs',
               hero ? 'text-white/75' : 'text-muted-foreground',
             )}
           >
-            {/* Two lines, not one: the hero's hint carries a second amount,
-                which half a phone screen cannot fit on a single line. */}
-            <span className="line-clamp-2">{hint}</span>
-            {hero && <ArrowUpRight className="h-3 w-3 flex-shrink-0 rtl:-scale-x-100" />}
+            {hint}
           </p>
         )}
       </CardContent>
@@ -152,14 +140,19 @@ function MetricCard({ title, value, icon: Icon, isLoading, onClick, hint, accent
 function AttentionItem({
   icon: Icon,
   label,
-  badge,
+  note,
   onClick,
 }: {
   icon: React.ElementType;
   label: string;
-  badge: string;
+  /** Something the label does not already say, such as a deadline. */
+  note?: string;
   onClick: () => void;
 }) {
+  // A plain icon and the sentence. The tinted tile and the pill that named the
+  // destination ("16 shipments need action" + "Shipments") said the same thing
+  // three times; the chevron already says the row goes somewhere. A `note` is
+  // kept for what the sentence does not say (the cash declarations deadline).
   return (
     <button
       type="button"
@@ -167,19 +160,14 @@ function AttentionItem({
       className={cn(
         'group flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-start transition-colors outline-none',
         'hover:bg-gold-100/60 active:bg-gold-100 focus-visible:bg-gold-100/60 dark:hover:bg-gold-500/10 dark:active:bg-gold-500/15',
-        'md:rounded-lg md:border md:border-gold-400/40 md:bg-background/80 md:px-3 md:hover:border-gold-400/70 md:hover:bg-background dark:md:bg-background/30',
+        'md:min-h-12 md:rounded-lg md:px-3',
       )}
     >
-      <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-gold-500/15 text-gold-700 dark:text-gold-400">
-        <Icon className="h-4 w-4" />
-      </span>
+      <Icon className="h-4 w-4 flex-shrink-0 text-gold-700 dark:text-gold-400" />
       <span className="min-w-0 flex-1 text-sm font-medium leading-snug">{label}</span>
-      <Badge
-        variant="outline"
-        className="flex-shrink-0 border-gold-400/60 text-gold-700 dark:text-gold-400"
-      >
-        {badge}
-      </Badge>
+      {note && (
+        <span className="flex-shrink-0 text-xs font-medium text-gold-700 dark:text-gold-400">{note}</span>
+      )}
       <ChevronRight className="h-4 w-4 flex-shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" />
     </button>
   );
@@ -286,7 +274,7 @@ export function Overview() {
               <AttentionItem
                 icon={Banknote}
                 label={t('attention.cashDeclarations', { count: declaredCount })}
-                badge={t('attention.cashDeclarationsBadge')}
+                note={t('attention.cashDeclarationsBadge')}
                 onClick={() => navigate('/dashboard/cash/deposits')}
               />
             )}
@@ -294,7 +282,6 @@ export function Overview() {
               <AttentionItem
                 icon={Truck}
                 label={t('attention.shipments', { count: activeCount })}
-                badge={t('attention.shipmentsBadge')}
                 onClick={() => navigate('/dashboard/shipments')}
               />
             )}
@@ -302,7 +289,6 @@ export function Overview() {
               <AttentionItem
                 icon={Store}
                 label={t('attention.vendorRequests', { count: pendingActionCount })}
-                badge={t('attention.vendorRequestsBadge')}
                 onClick={() => navigate('/dashboard/vendors/connections')}
               />
             )}
@@ -310,42 +296,39 @@ export function Overview() {
         </section>
       )}
 
-      {/* Metrics — one filled hero (money), three supporting counts. 2×2 on phones. */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      {/* Metrics — money as the one filled tile, then what is owed and who can
+          deliver. The count of shipments waiting is not repeated here: the
+          attention list above already says it and opens the same screen.
+          Phone: the hero full width, the pair beneath it as flat cells split
+          by a hairline (the grid's 1px gap over a border-coloured fill). From
+          `md:` the pair's wrapper dissolves and all three sit in one row. */}
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
         {canMoney && <MetricCard
           hero
+          className="col-span-2 md:col-span-1"
           title={t(heroIsPending ? 'metrics.pendingEarnings' : 'metrics.availableEarnings')}
           value={formatCurrency(heroIsPending ? pending : available, currency)}
-          icon={heroIsPending ? Hourglass : Wallet}
           isLoading={earningsLoading}
           hint={heroHint}
           onClick={() => navigate('/dashboard/account/payout')}
         />}
-        <MetricCard
-          title={t('metrics.shipmentsNeedingAction')}
-          value={formatNumber(activeCount)}
-          icon={Truck}
-          accent="blue"
-          hint={t('metrics.shipmentsNeedingActionHint')}
-          onClick={() => navigate('/dashboard/shipments')}
-        />
-        {canCod && <MetricCard
-          title={t('metrics.codOwed')}
-          value={formatCurrency(codLiability, currency)}
-          icon={Banknote}
-          accent="gold"
-          isLoading={dashboardLoading}
-          hint={t('metrics.codOwedHint')}
-          onClick={() => navigate('/dashboard/cash/summary')}
-        />}
-        {canAgents && <MetricCard
-          title={t('metrics.agentsOnRoster')}
-          value={formatNumber(roster.length)}
-          icon={Users}
-          accent="emerald"
-          hint={t('metrics.agentsOnRosterHint')}
-          onClick={() => navigate('/dashboard/agents/connections')}
-        />}
+        {(canCod || canAgents) && (
+          <div className="col-span-2 grid grid-cols-2 gap-px border-y bg-border max-md:-mx-4 sm:max-md:-mx-6 md:contents [&>*:only-child]:col-span-2">
+            {canCod && <MetricCard
+              title={t('metrics.codOwed')}
+              value={formatCurrency(codLiability, currency)}
+              isLoading={dashboardLoading}
+              hint={t('metrics.codOwedHint')}
+              onClick={() => navigate('/dashboard/cash/summary')}
+            />}
+            {canAgents && <MetricCard
+              title={t('metrics.agentsOnRoster')}
+              value={formatNumber(roster.length)}
+              hint={t('metrics.agentsOnRosterHint')}
+              onClick={() => navigate('/dashboard/agents/connections')}
+            />}
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -386,14 +369,10 @@ export function Overview() {
                     onClick={() => navigate(`/dashboard/shipments?open=${encodeURIComponent(s.id)}`)}
                     className="group flex w-full items-center justify-between gap-3 px-4 py-3 text-start outline-none transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 active:bg-muted md:rounded-xl md:border md:border-transparent md:px-3 md:hover:border-border md:focus-visible:border-ring"
                   >
-                    <span className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                        <Truck className="h-5 w-5" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block truncate font-semibold">{s.orderNumber}</span>
-                        <span className="block truncate text-sm text-muted-foreground">{s.customer.name}</span>
-                      </span>
+                    {/* No leading icon: it was the same truck on every row. */}
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold">{s.orderNumber}</span>
+                      <span className="block truncate text-sm text-muted-foreground">{s.customer.name}</span>
                     </span>
                     <ShipmentStatusBadge status={s.status} className="flex-shrink-0" />
                   </button>
@@ -417,25 +396,25 @@ export function Overview() {
               <div className="grid grid-cols-2 gap-3">
                 {go('/dashboard/tickets') && (
                   <Button variant="outline" className="h-auto justify-start gap-3 py-3" onClick={() => navigate('/dashboard/tickets', { state: { create: true } })}>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary"><TicketIcon className="w-4 h-4" /></span>
+                    <TicketIcon className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
                     <div className="text-start"><p className="font-semibold">{t('quickActions.newTicket')}</p><p className="text-xs font-normal text-muted-foreground">{t('quickActions.newTicketHint')}</p></div>
                   </Button>
                 )}
                 {go('/dashboard/account/locations') && (
                   <Button variant="outline" className="h-auto justify-start gap-3 py-3" onClick={() => navigate('/dashboard/account/locations')}>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-info-500/10 text-info-700 dark:text-info-500"><MapPin className="w-4 h-4" /></span>
+                    <MapPin className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
                     <div className="text-start"><p className="font-semibold">{t('quickActions.coverage')}</p><p className="text-xs font-normal text-muted-foreground">{t('quickActions.coverageHint')}</p></div>
                   </Button>
                 )}
                 {go('/dashboard/account/payout') && (
                   <Button variant="outline" className="h-auto justify-start gap-3 py-3" onClick={() => navigate('/dashboard/account/payout')}>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary"><Wallet className="w-4 h-4" /></span>
+                    <Wallet className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
                     <div className="text-start"><p className="font-semibold">{t('quickActions.earnings')}</p><p className="text-xs font-normal text-muted-foreground">{t('quickActions.earningsHint')}</p></div>
                   </Button>
                 )}
                 {go('/dashboard/cash/deposits') && (
                   <Button variant="outline" className="h-auto justify-start gap-3 py-3" onClick={() => navigate('/dashboard/cash/deposits')}>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold-500/15 text-gold-700 dark:text-gold-400"><Banknote className="w-4 h-4" /></span>
+                    <Banknote className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
                     <div className="text-start"><p className="font-semibold">{t('quickActions.codCash')}</p><p className="text-xs font-normal text-muted-foreground">{t('quickActions.codCashHint')}</p></div>
                   </Button>
                 )}

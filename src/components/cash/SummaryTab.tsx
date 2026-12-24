@@ -10,6 +10,7 @@ import { Progress } from '@/components/ui/progress';
 import { withCreateParam } from '@/hooks/useOpenParam';
 import { RecordCard, RecordCardList } from '@/components/common/RecordCard';
 import { VerifiedBadge } from '@/components/common/VerifiedBadge';
+import { InfoHint } from '@/components/common/InfoHint';
 import {
   FilterOptionGroup,
   FilterSection,
@@ -156,6 +157,13 @@ function CodLimitCard({ limit, isLoading, loadError, reload: load }: CodLimitSta
           <div className="flex items-center gap-2 text-sm font-medium">
             <Gauge className={cn('h-4 w-4', overLimit ? 'text-destructive' : 'text-primary')} />
             {t('summary.limit.title')}
+            {/* How the limit works, on request — it was a standing paragraph at
+                the foot of the card, read once and then scrolled past daily. */}
+            {!restricted && (
+              <InfoHint title={t('summary.limit.title')} align="start">
+                {t('summary.limit.explain')}
+              </InfoHint>
+            )}
           </div>
           {sourceBadge && <Badge variant="secondary">{sourceBadge}</Badge>}
         </div>
@@ -217,9 +225,6 @@ function CodLimitCard({ limit, isLoading, loadError, reload: load }: CodLimitSta
           <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
         </Link>
 
-        {!restricted && (
-          <p className="text-xs leading-snug text-muted-foreground">{t('summary.limit.explain')}</p>
-        )}
       </CardContent>
     </Card>
   );

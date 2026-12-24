@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { withTranslation, type WithTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 import { RefreshCw } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -23,12 +24,21 @@ import { cn } from '@/lib/utils';
  * On a packaged build the chunks are on the device and this cannot fire — a
  * failure there would mean a damaged install, for which a restart is also the
  * only honest advice.
+ *
+ * The error clears when the path changes. Without that, one failed page held
+ * the whole app hostage: the tab bar and sidebar stay painted outside this
+ * boundary, but every screen they opened still showed this message until the
+ * user found the Reload button. Going back to the page that failed re-throws
+ * (the lazy import is memoised), so it shows the message again — which is
+ * right, because that page still needs a reload.
  */
 
 interface Props extends WithTranslation {
   children: ReactNode;
   /** Full-height, for the boundary that has no app chrome painted behind it. */
   fullScreen?: boolean;
+  /** The current path; a change clears a caught error. */
+  resetKey: string;
 }
 
 interface State {
@@ -40,6 +50,12 @@ class RouteErrorBoundaryBase extends Component<Props, State> {
 
   static getDerivedStateFromError(): State {
     return { hasError: true };
+  }
+
+  componentDidUpdate(prev: Props) {
+    if (this.state.hasError && prev.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false });
+    }
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
@@ -71,4 +87,13 @@ class RouteErrorBoundaryBase extends Component<Props, State> {
   }
 }
 
-export const RouteErrorBoundary = withTranslation('common')(RouteErrorBoundaryBase);
+const TranslatedBoundary = withTranslation('common')(RouteErrorBoundaryBase);
+
+export function RouteErrorBoundary({ children, fullScreen }: { children: ReactNode; fullScreen?: boolean }) {
+  const { pathname } = useLocation();
+  return (
+    <TranslatedBoundary fullScreen={fullScreen} resetKey={pathname}>
+      {children}
+    </TranslatedBoundary>
+  );
+}
