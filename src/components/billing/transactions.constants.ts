@@ -34,18 +34,18 @@ export function categoryLabel(category: TransactionCategory): string {
 }
 
 const STATUS_CLASSES: Record<TransactionStatus, string> = {
-  pending: 'border-amber-500 text-amber-600 bg-amber-50',
-  processing: 'border-sky-500 text-sky-600 bg-sky-50',
-  paid: 'border-green-500 text-green-600 bg-green-50',
-  failed: 'border-red-500 text-red-600 bg-red-50',
-  rejected: 'border-red-500 text-red-600 bg-red-50',
-  reversed: 'border-orange-500 text-orange-600 bg-orange-50',
-  completed: 'border-slate-300 text-slate-600 bg-slate-50',
-  hold: 'border-amber-500 text-amber-600 bg-amber-50',
-  release: 'border-slate-300 text-slate-600 bg-slate-50',
-  reversal: 'border-orange-500 text-orange-600 bg-orange-50',
-  reserve_hold: 'border-slate-300 text-slate-600 bg-slate-50',
-  reserve_release: 'border-slate-300 text-slate-600 bg-slate-50',
+  pending: 'border-warning-500 text-warning-700 bg-warning-50 dark:text-warning-400 dark:bg-warning-500/15',
+  processing: 'border-info-500 text-info-700 bg-info-50 dark:text-info-400 dark:bg-info-500/15',
+  paid: 'border-success-500 text-success-700 bg-success-50 dark:text-success-400 dark:bg-success-500/15',
+  failed: 'border-destructive-500 text-destructive-600 bg-destructive-50 dark:text-destructive-400 dark:bg-destructive-500/15',
+  rejected: 'border-destructive-500 text-destructive-600 bg-destructive-50 dark:text-destructive-400 dark:bg-destructive-500/15',
+  reversed: 'border-alert-500 text-alert-700 bg-alert-50 dark:text-alert-400 dark:bg-alert-500/15',
+  completed: 'border-input text-muted-foreground bg-muted',
+  hold: 'border-warning-500 text-warning-700 bg-warning-50 dark:text-warning-400 dark:bg-warning-500/15',
+  release: 'border-input text-muted-foreground bg-muted',
+  reversal: 'border-alert-500 text-alert-700 bg-alert-50 dark:text-alert-400 dark:bg-alert-500/15',
+  reserve_hold: 'border-input text-muted-foreground bg-muted',
+  reserve_release: 'border-input text-muted-foreground bg-muted',
 };
 
 export function transactionStatusMeta(status: TransactionStatus): { label: string; class: string } {
@@ -80,7 +80,7 @@ export function transactionAmount(t: Transaction): { text: string; className: st
   // an internal move is muted.
   const className =
     t.direction === 'in'
-      ? 'text-green-600'
+      ? 'text-success-700'
       : t.direction === 'out'
         ? 'text-foreground'
         : 'text-muted-foreground';

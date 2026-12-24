@@ -22,16 +22,16 @@ export function CodRestrictedBanner({ since }: { since?: string | null }) {
   const date = since && !Number.isNaN(Date.parse(since)) ? formatDate(since) : null;
 
   return (
-    <Card role="status" className={cn(compactCardClass, 'border-amber-200 bg-amber-50/60')}>
+    <Card role="status" className={cn(compactCardClass, 'border-warning-200 bg-warning-50/60 dark:border-warning-500/30 dark:bg-warning-500/10')}>
       <CardContent className="p-4 flex items-start gap-3">
-        <Ban className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+        <Ban className="w-5 h-5 text-warning-700 flex-shrink-0 mt-0.5" />
         <div className="flex-1">
-          <p className="text-sm font-medium text-amber-900">{t('restricted.title')}</p>
-          <p className="text-xs text-amber-700 mt-0.5">
+          <p className="text-sm font-medium text-warning-900 dark:text-warning-200">{t('restricted.title')}</p>
+          <p className="text-xs text-warning-700 mt-0.5 dark:text-warning-300">
             {date ? t('restricted.body', { date }) : t('restricted.bodyUndated')}{' '}
             <Link
               to="/dashboard/tickets"
-              className="font-medium text-amber-900 underline underline-offset-2"
+              className="font-medium text-warning-900 underline underline-offset-2 dark:text-warning-200"
             >
               {t('restricted.contactSupport')}
             </Link>

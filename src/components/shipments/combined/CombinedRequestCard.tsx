@@ -14,8 +14,8 @@ import { parcelLabel } from './parcelLabel';
 import type { ParcelSummary } from './useParcelSummaries';
 
 const STATUS_CLASS: Record<CombinedDeliveryRequestStatus, string> = {
-  open: 'text-amber-700 border-amber-300 dark:text-amber-300 dark:border-amber-800',
-  answered: 'text-emerald-700 border-emerald-300 dark:text-emerald-400 dark:border-emerald-800',
+  open: 'text-warning-700 border-warning-300 dark:text-warning-300 dark:border-warning-800',
+  answered: 'text-success-700 border-success-300 dark:text-success-400 dark:border-success-800',
   declined: 'text-destructive border-destructive/40',
   cancelled: 'text-muted-foreground',
 };
@@ -116,7 +116,7 @@ export function CombinedRequestCard({ request, summaries, highlighted, onLower, 
 
       {request.status === 'answered' && request.answer && (
         <div className="space-y-0.5 text-sm">
-          <p className="font-medium text-emerald-700 dark:text-emerald-400">
+          <p className="font-medium text-success-700 dark:text-success-400">
             {t('combined.saving', { amount: money(request.answer.saving) })}
           </p>
           <p className="text-xs text-muted-foreground">{t('combined.answeredOn', { date: formatDateTime(request.answer.answeredAt) })}</p>

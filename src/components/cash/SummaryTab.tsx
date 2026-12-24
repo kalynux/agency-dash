@@ -357,7 +357,7 @@ function CashPosition() {
                   titleAdornment={<VerifiedBadge verified={a.verified} />}
                   primary={
                     a.cashHeld > 0 ? (
-                      <span className="text-amber-600">
+                      <span className="text-warning-700">
                         {formatCurrency(a.cashHeld, summary.liability.currency)}
                       </span>
                     ) : (
@@ -399,7 +399,7 @@ function CashPosition() {
                       </td>
                       <td className="p-4">
                         {a.cashHeld > 0 ? (
-                          <span className="text-amber-600 font-medium">{formatCurrency(a.cashHeld, summary.liability.currency)}</span>
+                          <span className="text-warning-700 font-medium">{formatCurrency(a.cashHeld, summary.liability.currency)}</span>
                         ) : (
                           <span className="text-muted-foreground">{t('common:values.notAvailable')}</span>
                         )}

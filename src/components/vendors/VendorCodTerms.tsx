@@ -35,7 +35,7 @@ export function VendorCodTerms({
       <span
         className={cn(
           'inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded bg-muted',
-          terms.codEnabled ? 'text-emerald-600' : 'text-muted-foreground',
+          terms.codEnabled ? 'text-success-700' : 'text-muted-foreground',
         )}
       >
         <Banknote className="w-2.5 h-2.5" />

@@ -25,9 +25,9 @@ function usePlatformStatus(): PlatformHealth {
 
 /** Dot colour per state. The label lives in the `nav` bundle, keyed by state. */
 const STATUS_DOT: Record<PlatformHealth, string> = {
-  online: 'bg-emerald-500',
-  degraded: 'bg-amber-500',
-  offline: 'bg-red-500',
+  online: 'bg-success-500',
+  degraded: 'bg-warning-500',
+  offline: 'bg-destructive-500',
 };
 
 const STATUS_LABEL_KEY: Record<PlatformHealth, string> = {

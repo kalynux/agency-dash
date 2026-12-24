@@ -123,7 +123,7 @@ export function RaiseStockRequestDialog({
             />
             <p className="text-xs text-muted-foreground">{t('requests.quantityHint')}</p>
             {isNoChange && (
-              <p className="text-xs text-amber-600 dark:text-amber-400">
+              <p className="text-xs text-warning-700 dark:text-warning-400">
                 {t('requests.noChangeHint')}
               </p>
             )}

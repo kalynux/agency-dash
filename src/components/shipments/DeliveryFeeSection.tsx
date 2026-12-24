@@ -30,8 +30,8 @@ import {
 const KNOWN_STATUSES: readonly DeliveryFeeProposalStatus[] = ['pending', 'approved', 'rejected', 'withdrawn'];
 
 const STATUS_CLASS: Record<DeliveryFeeProposalStatus, string> = {
-  pending: 'text-amber-700 border-amber-300 dark:text-amber-300 dark:border-amber-800',
-  approved: 'text-emerald-700 border-emerald-300 dark:text-emerald-400 dark:border-emerald-800',
+  pending: 'text-warning-700 border-warning-300 dark:text-warning-300 dark:border-warning-800',
+  approved: 'text-success-700 border-success-300 dark:text-success-400 dark:border-success-800',
   rejected: 'text-destructive border-destructive/40',
   withdrawn: 'text-muted-foreground',
 };
@@ -164,7 +164,7 @@ function FeeBreakdown({
         {weight} · {region}
       </p>
       {components.capApplied && (
-        <p className="font-medium text-amber-700 dark:text-amber-300">{t('deliveryFee.breakdown.capApplied')}</p>
+        <p className="font-medium text-warning-700 dark:text-warning-300">{t('deliveryFee.breakdown.capApplied')}</p>
       )}
       {overridden && <p className="text-muted-foreground">{t('deliveryFee.breakdown.overridden')}</p>}
     </div>
@@ -282,7 +282,7 @@ export function DeliveryFeeSection({ detail, agents, onChanged, onDecline }: Del
                 {t('deliveryFee.agreedOn', { date: formatDateTime(detail.deliveryFeeOverride.approvedAt) })}
               </p>
             )}
-            {hasPending && <p className="text-xs text-amber-700 dark:text-amber-300">{blockedText}</p>}
+            {hasPending && <p className="text-xs text-warning-700 dark:text-warning-300">{blockedText}</p>}
           </div>
           {canPropose && (
             <Button
@@ -361,7 +361,7 @@ export function DeliveryFeeSection({ detail, agents, onChanged, onDecline }: Del
                     </p>
                   )}
                   {awaitingTopup(p) && p.topup && (
-                    <p className="text-amber-700 dark:text-amber-300">
+                    <p className="text-warning-700 dark:text-warning-300">
                       {payerAcceptedAwaitingPayment(p)
                         ? t('deliveryFee.payer.awaitingPayment', { amount: formatCurrency(p.topup.amount, p.currency) })
                         : t('deliveryFee.topupAwaiting', { amount: formatCurrency(p.topup.amount, p.currency) })}

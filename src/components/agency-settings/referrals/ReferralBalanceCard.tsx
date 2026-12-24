@@ -95,10 +95,10 @@ export function ReferralBalanceCard({ partner, isWithdrawing, onWithdraw }: {
         </BalanceRow>
 
         {balances.clawback > 0 && (
-          <div className="flex items-start gap-2 rounded-lg border border-orange-500/40 bg-orange-500/10 p-3">
-            <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-orange-600" />
+          <div className="flex items-start gap-2 rounded-lg border border-alert-500/40 bg-alert-500/10 p-3">
+            <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-alert-700" />
             <div className="text-sm">
-              <p className="font-medium text-orange-700 dark:text-orange-400">
+              <p className="font-medium text-alert-700 dark:text-alert-400">
                 {t('referrals.balance.owes', { amount: formatCurrency(balances.clawback, currency) })}
               </p>
               <p className="text-muted-foreground">{t('referrals.balance.owesNote')}</p>

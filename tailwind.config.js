@@ -1,4 +1,37 @@
 /** @type {import('tailwindcss').Config} */
+const palette = require('tailwindcss/colors');
+
+/**
+ * Colour lives in two layers.
+ *
+ * PRIMITIVES — Tailwind's palette — are read here and nowhere else. A component
+ * never names a hue (`amber-600`, `slate-50`): PRODUCT.md, "Style new surfaces
+ * from the tokens". Raw hues in components are how onboarding and the dashboard
+ * drifted apart the first time, and how one "success" came out as two greens.
+ *
+ * SEMANTIC SCALES — what components use — name the job a colour does:
+ *   success      delivered, paid, released, confirmed            (emerald)
+ *   warning      pending, declared, held — waiting on someone    (amber)
+ *   alert        reversed, refused, high priority — a warning
+ *                that has already cost something                 (orange)
+ *   destructive  failed, rejected, errors                        (red)
+ *   info         processing, in-transit, neutral notices         (sky)
+ *   gold         value — ratings, money highlights               (brand gold)
+ *   tag-*        CATEGORIES, not states: which status, which
+ *                ticket type, which role. Hue is the label, so
+ *                these keep their names; use them only in a
+ *                category map, never to say "good" or "bad".
+ *
+ * Each scale carries the full 50–950 ramp so light/dark pairs (`-700` text on
+ * `-50`, `dark:-400` on `dark:-950`) keep working. Retune a role here and every
+ * screen follows. Neutrals are not a scale at all: use the theme tokens
+ * (`muted`, `muted-foreground`, `border`, `input`, `foreground`).
+ */
+const ramp = (hues) => {
+  const { DEFAULT: _ignored, ...steps } = hues;
+  return steps;
+};
+
 module.exports = {
   darkMode: ["class"],
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
@@ -25,6 +58,7 @@ module.exports = {
           foreground: "hsl(var(--secondary-foreground))",
         },
         destructive: {
+          ...ramp(palette.red),
           DEFAULT: "hsl(var(--destructive) / <alpha-value>)",
           foreground: "hsl(var(--destructive-foreground) / <alpha-value>)",
         },
@@ -45,11 +79,29 @@ module.exports = {
           foreground: "hsl(var(--card-foreground))",
         },
         success: {
-          DEFAULT: "hsl(var(--success))",
-          foreground: "hsl(var(--success-foreground))",
+          ...ramp(palette.emerald),
+          DEFAULT: "hsl(var(--success) / <alpha-value>)",
+          foreground: "hsl(var(--success-foreground) / <alpha-value>)",
         },
         warning: {
-          DEFAULT: "hsl(var(--warning))",
+          ...ramp(palette.amber),
+          DEFAULT: "hsl(var(--warning) / <alpha-value>)",
+        },
+        alert: {
+          ...ramp(palette.orange),
+          DEFAULT: palette.orange[600],
+        },
+        // Category hues — see the header comment. Never a state colour.
+        tag: {
+          blue: ramp(palette.blue),
+          indigo: ramp(palette.indigo),
+          violet: ramp(palette.violet),
+          purple: ramp(palette.purple),
+          cyan: ramp(palette.cyan),
+          teal: ramp(palette.teal),
+          pink: ramp(palette.pink),
+          rose: ramp(palette.rose),
+          orange: ramp(palette.orange),
         },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
@@ -82,21 +134,23 @@ module.exports = {
           50: "#fef6e7",
           100: "#fce9bf",
           200: "#f8d78a",
+          // 300 and 800 were referenced (`dark:text-gold-300`, `text-gold-800`)
+          // but never defined, so those classes generated nothing. 800–950
+          // continue the 600→700 darkening at the same hue.
+          300: "#f6c765",
           400: "#f4b740",
           500: "#eaa916",
           600: "#c6870f",
           700: "#9a6a0e",
+          800: "#76510c",
+          900: "#583c0a",
+          950: "#312105",
           DEFAULT: "#f4b740",
         },
         // Signal sky — logistics / in-transit accents, held distinct from the
         // cobalt primary so an "in-transit" tile never reads as a primary tile.
-        info: {
-          50: "#f0f9ff",
-          100: "#e0f2fe",
-          500: "#0ea5e9",
-          600: "#0284c7",
-          700: "#0369a1",
-        },
+        // (Was a hand-copied five-step subset of sky; now the whole ramp, same values.)
+        info: ramp(palette.sky),
       },
       borderRadius: {
         "2xl": "calc(var(--radius) + 8px)",

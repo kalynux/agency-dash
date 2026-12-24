@@ -92,17 +92,17 @@ const SHELL_VARIANT: Record<PhoneInputVariant, string> = {
   default:
     'h-10 border-input bg-transparent shadow-xs dark:bg-input/30 hover:border-input/70 focus-within:border-ring focus-within:ring-ring/40',
   onboarding:
-    'h-11 border-slate-200 bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 focus-within:border-primary focus-within:ring-primary/30',
+    'h-11 border-border bg-muted focus-within:border-primary focus-within:ring-primary/30',
 };
 
 const SHELL_ERROR: Record<PhoneInputVariant, string> = {
   default: 'border-destructive ring-destructive/20 dark:ring-destructive/40',
-  onboarding: 'border-red-400 focus-within:border-red-400 focus-within:ring-red-200',
+  onboarding: 'border-destructive-400 focus-within:border-destructive-400 focus-within:ring-destructive-200',
 };
 
 const INPUT_VARIANT: Record<PhoneInputVariant, string> = {
   default: 'text-base md:text-sm placeholder:text-muted-foreground',
-  onboarding: 'text-sm text-slate-900 dark:text-white placeholder:text-slate-400',
+  onboarding: 'text-sm text-foreground placeholder:text-muted-foreground',
 };
 
 /** Index in `text` just after its `count`-th digit — the caret's real anchor. */

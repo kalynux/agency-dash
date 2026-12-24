@@ -117,7 +117,7 @@ export function ReviewsTab() {
           the state nobody expects and the only one with a "no, really, there is
           nothing to do" to deliver. Hidden while the filter is already on it. */}
       {held > 0 && status !== 'pending' && (
-        <Card className={cn(compactCardClass, 'border-amber-200 bg-amber-50/60 dark:border-amber-900 dark:bg-amber-950/30')}>
+        <Card className={cn(compactCardClass, 'border-warning-200 bg-warning-50/60 dark:border-warning-900 dark:bg-warning-950/30')}>
           {/* Stacks below `sm`: at 360px a sentence and a button sharing one
               row leaves the sentence about ten characters wide. */}
           <CardContent
@@ -125,14 +125,14 @@ export function ReviewsTab() {
           >
             <div className="flex min-w-0 flex-1 items-start gap-3">
               <Hourglass
-                className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400"
+                className="mt-0.5 h-5 w-5 shrink-0 text-warning-700 dark:text-warning-400"
                 aria-hidden
               />
               <div className="min-w-0">
-                <p className="text-sm font-medium text-amber-900 dark:text-amber-200">
+                <p className="text-sm font-medium text-warning-900 dark:text-warning-200">
                   {t('review.rollup.heldBanner', { count: held })}
                 </p>
-                <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-300/90">
+                <p className="mt-0.5 text-xs text-warning-700 dark:text-warning-300/90">
                   {t('review.rollup.heldBannerBody')}
                 </p>
               </div>

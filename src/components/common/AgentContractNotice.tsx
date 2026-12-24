@@ -43,7 +43,7 @@ export function AgentContractNotice() {
   return (
     <Card className="py-0 border-info-500/30 bg-info-500/5 dark:border-info-500/25 dark:bg-info-500/10">
       <CardContent className="flex flex-wrap items-start gap-3 p-4">
-        <Users className="mt-0.5 h-5 w-5 flex-shrink-0 text-info-600 dark:text-info-500" />
+        <Users className="mt-0.5 h-5 w-5 flex-shrink-0 text-info-700 dark:text-info-500" />
         <div className="min-w-0 flex-1 space-y-1">
           <p className="text-sm font-medium">{t('agentContract.title')}</p>
           <p className="text-sm text-muted-foreground max-md:hidden">

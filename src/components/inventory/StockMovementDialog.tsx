@@ -245,14 +245,14 @@ export function StockMovementDialog({
           {/* The first receipt is a state change, not just a number: it is what
               makes the platform start claiming — and billing — this shelf. */}
           {kind === 'receipt' && detail.source === 'derived' && (
-            <div className="flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50 p-3 text-xs text-sky-900 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-200">
+            <div className="flex items-start gap-2 rounded-lg border border-info-200 bg-info-50 p-3 text-xs text-info-900 dark:border-info-900 dark:bg-info-950/40 dark:text-info-200">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />
               <p>{t('movements.receipt.firstReceiptNotice')}</p>
             </div>
           )}
 
           {isTransfer && (
-            <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+            <div className="flex items-start gap-2 rounded-lg border border-warning-200 bg-warning-50 p-3 text-xs text-warning-900 dark:border-warning-900 dark:bg-warning-950/40 dark:text-warning-200">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />
               <p>{t('movements.transfer.arrangementNotice')}</p>
             </div>

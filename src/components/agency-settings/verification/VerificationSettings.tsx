@@ -539,7 +539,7 @@ export function VerificationSettings() {
           />
           <CardContent className="space-y-3 max-md:px-0">
             {outstanding.length > 0 && (
-              <div className="flex items-start gap-2 rounded-lg border border-amber-300/60 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
+              <div className="flex items-start gap-2 rounded-lg border border-warning-300/60 bg-warning-50 p-3 text-xs text-warning-800 dark:border-warning-900 dark:bg-warning-950/40 dark:text-warning-300">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>
                   {t('verification.submit.outstanding', { count: outstanding.length })}
@@ -631,7 +631,7 @@ function PhaseBadge({ phase }: { phase: ReturnType<typeof kycPhase> }) {
 
   if (phase === 'verified') {
     return (
-      <Badge variant="outline" className="gap-1 border-emerald-300 text-emerald-600">
+      <Badge variant="outline" className="gap-1 border-success-300 text-success-700">
         <CheckCircle2 className="h-3 w-3" /> {label}
       </Badge>
     );
@@ -645,7 +645,7 @@ function PhaseBadge({ phase }: { phase: ReturnType<typeof kycPhase> }) {
   }
   if (phase === 'under_review') {
     return (
-      <Badge variant="outline" className="gap-1 border-amber-300 text-amber-700 dark:text-amber-400">
+      <Badge variant="outline" className="gap-1 border-warning-300 text-warning-700 dark:text-warning-400">
         <Clock className="h-3 w-3" /> {label}
       </Badge>
     );
@@ -667,9 +667,9 @@ function ChecklistRow({ item }: { item: KycChecklistItem }) {
         className={cn(
           'mt-0.5 h-4 w-4 shrink-0',
           item.met
-            ? 'text-emerald-600'
+            ? 'text-success-700'
             : item.required
-              ? 'text-amber-600'
+              ? 'text-warning-700'
               : 'text-muted-foreground/60',
         )}
       />

@@ -66,7 +66,7 @@ export function VendorCard({ vendor, onInfo, rightSlot }: VendorCardProps) {
                     <span
                       className={cn(
                         'inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded bg-muted',
-                        p.returnPolicy.returnEligible ? 'text-emerald-600' : 'text-muted-foreground',
+                        p.returnPolicy.returnEligible ? 'text-success-700' : 'text-muted-foreground',
                       )}
                     >
                       <RotateCcw className="w-2.5 h-2.5" />
@@ -77,7 +77,7 @@ export function VendorCard({ vendor, onInfo, rightSlot }: VendorCardProps) {
                     <span
                       className={cn(
                         'inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded bg-muted',
-                        p.cancellationPolicy.cancellable ? 'text-emerald-600' : 'text-muted-foreground',
+                        p.cancellationPolicy.cancellable ? 'text-success-700' : 'text-muted-foreground',
                       )}
                     >
                       <XCircle className="w-2.5 h-2.5" />

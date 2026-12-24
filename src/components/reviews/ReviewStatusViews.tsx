@@ -39,15 +39,15 @@ interface StatusStyle {
 const STATUS_STYLES: Record<ReviewStatus, StatusStyle> = {
   published: {
     icon: BadgeCheck,
-    tone: 'text-emerald-700 dark:text-emerald-400',
-    panel: 'border-emerald-200 bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950/40',
+    tone: 'text-success-700 dark:text-success-400',
+    panel: 'border-success-200 bg-success-50 dark:border-success-900 dark:bg-success-950/40',
   },
   // Amber, never red. "Held" is the system working as designed — it is what
   // attaching prose buys you — and a destructive colour would read as a refusal.
   pending: {
     icon: Hourglass,
-    tone: 'text-amber-700 dark:text-amber-400',
-    panel: 'border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/40',
+    tone: 'text-warning-700 dark:text-warning-400',
+    panel: 'border-warning-200 bg-warning-50 dark:border-warning-900 dark:bg-warning-950/40',
   },
   // Muted rather than destructive: nothing is broken and there is nothing to
   // fix, the row simply counts for nothing now.
@@ -73,7 +73,7 @@ export function ReviewStars({ rating, className }: { rating: number; className?:
           aria-hidden
           className={cn(
             'h-3.5 w-3.5',
-            value <= rating ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/30',
+            value <= rating ? 'fill-gold-400 text-gold-500' : 'text-muted-foreground/30',
           )}
         />
       ))}

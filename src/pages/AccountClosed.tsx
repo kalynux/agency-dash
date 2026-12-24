@@ -17,7 +17,7 @@ export function AccountClosed() {
   return (
     <AuthShell title={t('closed.title')} subtitle={t('closed.subtitle')}>
       <div className="flex items-start gap-3 text-sm">
-        <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-green-600" />
+        <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-success-700" />
         <div className="space-y-2">
           <p>{t('closed.body')}</p>
           <p className="text-muted-foreground">{t('closed.records')}</p>

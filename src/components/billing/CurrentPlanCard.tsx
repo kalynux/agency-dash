@@ -104,9 +104,9 @@ export function CurrentPlanCard({ data }: CurrentPlanCardProps) {
 
         {/* At-capacity nudge — deliveries keep flowing; this only prompts an upgrade. */}
         {atCapacity && (
-          <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-50 p-3 text-sm">
-            <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-600" />
-            <p className="text-amber-700">{t('plan.atCapacity')}</p>
+          <div className="flex items-start gap-2 rounded-lg border border-warning-500/30 bg-warning-50 p-3 text-sm dark:bg-warning-500/15">
+            <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-warning-700" />
+            <p className="text-warning-700">{t('plan.atCapacity')}</p>
           </div>
         )}
 

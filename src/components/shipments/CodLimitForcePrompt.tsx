@@ -33,18 +33,18 @@ export function CodLimitForcePrompt({
   return (
     <div
       role="alert"
-      className="rounded-lg border border-amber-200 bg-amber-50 p-3 space-y-2 text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
+      className="rounded-lg border border-warning-200 bg-warning-50 p-3 space-y-2 text-warning-900 dark:border-warning-900 dark:bg-warning-950/40 dark:text-warning-200"
     >
       <p className="flex items-start gap-2 text-sm font-medium">
         <Banknote className="w-4 h-4 flex-shrink-0 mt-0.5" />
         {t('codLimitForce.title', { name: agentName ?? t('assignment.unnamedAgent') })}
       </p>
       <dl className="grid grid-cols-[auto,1fr] gap-x-3 gap-y-1 text-xs">
-        <dt className="text-amber-800 dark:text-amber-300">{t('codLimitForce.currentExposure')}</dt>
+        <dt className="text-warning-800 dark:text-warning-300">{t('codLimitForce.currentExposure')}</dt>
         <dd className="font-medium">{money(refusal.currentExposure)}</dd>
-        <dt className="text-amber-800 dark:text-amber-300">{t('codLimitForce.additionalAmount')}</dt>
+        <dt className="text-warning-800 dark:text-warning-300">{t('codLimitForce.additionalAmount')}</dt>
         <dd className="font-medium">{money(refusal.additionalAmount)}</dd>
-        <dt className="text-amber-800 dark:text-amber-300">{t('codLimitForce.effectiveLimit')}</dt>
+        <dt className="text-warning-800 dark:text-warning-300">{t('codLimitForce.effectiveLimit')}</dt>
         <dd className="font-medium">{money(refusal.effectiveLimit)}</dd>
       </dl>
       <p className="text-xs">

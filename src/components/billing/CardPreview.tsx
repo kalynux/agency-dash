@@ -41,7 +41,7 @@ export function CardPreview({
   return (
     <div
       className={cn(
-        'relative aspect-[1.6/1] w-full overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 p-5 text-white shadow-lg',
+        'relative aspect-[1.6/1] w-full overflow-hidden rounded-2xl bg-brand-gradient p-5 text-white shadow-lg',
         className,
       )}
     >

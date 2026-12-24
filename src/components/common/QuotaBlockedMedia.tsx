@@ -55,7 +55,7 @@ export function QuotaBlockedMedia({
         className,
       )}
     >
-      <div className="rounded-xl bg-amber-100 p-3 text-amber-600 dark:bg-amber-950 dark:text-amber-400">
+      <div className="rounded-xl bg-warning-100 p-3 text-warning-700 dark:bg-warning-950 dark:text-warning-400">
         <HardDrive className="h-6 w-6" />
       </div>
       <p className="text-xs font-medium text-foreground">{t('quotaBlocked.title')}</p>
@@ -87,7 +87,7 @@ export function QuotaBlockedBadge({ className }: { className?: string }) {
       title={t('quotaBlocked.short')}
       aria-label={t('quotaBlocked.short')}
       className={cn(
-        'flex h-full w-full items-center justify-center bg-amber-100 text-amber-600 dark:bg-amber-950 dark:text-amber-400',
+        'flex h-full w-full items-center justify-center bg-warning-100 text-warning-700 dark:bg-warning-950 dark:text-warning-400',
         className,
       )}
     >

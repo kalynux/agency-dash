@@ -358,7 +358,7 @@ export function MagazinSettings() {
                   <span
                     className={cn(
                       'text-xs tabular-nums text-muted-foreground',
-                      form.description.length > 900 && 'text-amber-600 dark:text-amber-500',
+                      form.description.length > 900 && 'text-warning-700 dark:text-warning-500',
                     )}
                   >
                     {t('store.identity.counter', { used: form.description.length, max: 1000 })}

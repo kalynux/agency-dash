@@ -71,7 +71,7 @@ export function PayoutSettings() {
         />
         <CardContent className="space-y-4 max-md:px-0">
           {apiError && (
-            <div role="alert" className="p-3 text-sm bg-red-50 text-red-600 rounded-lg border border-red-200">
+            <div role="alert" className="p-3 text-sm bg-destructive-50 text-destructive-600 rounded-lg border border-destructive-200 dark:bg-destructive-500/15 dark:text-destructive-400 dark:border-destructive-500/30">
               {apiError}
             </div>
           )}

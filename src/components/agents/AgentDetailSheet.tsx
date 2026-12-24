@@ -103,7 +103,7 @@ function RatingValue({ rating }: { rating: AgentRating }) {
   }
   return (
     <span className="inline-flex items-center gap-1">
-      <Star className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
+      <Star className="h-3.5 w-3.5 fill-gold-400 text-gold-500" />
       {rating.average.toFixed(1)}
       <span className="font-normal text-muted-foreground">{t('detail.ratingCount', { count: rating.count })}</span>
     </span>
@@ -132,15 +132,15 @@ function longLabel(group: 'availabilityLong' | 'workingStateLong', token: string
 }
 
 const AVAILABILITY_DOT: Record<string, string> = {
-  online: 'bg-emerald-500',
-  on_break: 'bg-amber-500',
+  online: 'bg-success-500',
+  on_break: 'bg-warning-500',
   offline: 'bg-muted-foreground/40',
 };
 
 const WORKLOAD_DOT: Record<string, string> = {
-  idle: 'bg-emerald-500',
-  working: 'bg-sky-500',
-  at_capacity: 'bg-amber-500',
+  idle: 'bg-success-500',
+  working: 'bg-info-500',
+  at_capacity: 'bg-warning-500',
 };
 
 // ─── Sheet ────────────────────────────────────────────────────────────────────
@@ -215,12 +215,12 @@ export function AgentDetailSheet({ agent, open, onOpenChange, footerSlot }: Agen
 
             <div className="mt-3 flex flex-wrap justify-center gap-2">
               {agent.kycVerified ? (
-                <Chip className="border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
+                <Chip className="border-success-200 bg-success-50 text-success-700 dark:border-success-800 dark:bg-success-950 dark:text-success-400">
                   <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                   {t('detail.kycVerified')}
                 </Chip>
               ) : (
-                <Chip className="border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400">
+                <Chip className="border-warning-200 bg-warning-50 text-warning-700 dark:border-warning-800 dark:bg-warning-950 dark:text-warning-400">
                   <Shield className="h-3.5 w-3.5 shrink-0" />
                   {/* Verification gates COD only — say what it costs, not "blocked". */}
                   {t('detail.notVerifiedCod')}
@@ -242,7 +242,7 @@ export function AgentDetailSheet({ agent, open, onOpenChange, footerSlot }: Agen
               <div className="grid grid-cols-3 gap-2.5">
                 <StatTile
                   icon={Star}
-                  tone="bg-yellow-400/15 text-yellow-600 dark:text-yellow-400"
+                  tone="bg-gold-400/15 text-gold-700 dark:text-gold-400"
                   label={t('detail.trustScore')}
                   value={t('detail.trustOutOf', { score: agent.trustScore })}
                 />
@@ -254,7 +254,7 @@ export function AgentDetailSheet({ agent, open, onOpenChange, footerSlot }: Agen
                 />
                 <StatTile
                   icon={Timer}
-                  tone="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  tone="bg-success-500/10 text-success-700 dark:text-success-400"
                   label={t('detail.onTime')}
                   value={
                     agent.onTimeRate == null

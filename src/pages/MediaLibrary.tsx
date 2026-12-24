@@ -119,10 +119,10 @@ const KIND_ICONS: Record<FileKind, typeof ImageIcon> = {
 };
 
 const KIND_TINTS: Record<FileKind, string> = {
-  image: 'bg-blue-500/10 text-blue-600',
-  video: 'bg-purple-500/10 text-purple-600',
-  audio: 'bg-emerald-500/10 text-emerald-600',
-  document: 'bg-orange-500/10 text-orange-600',
+  image: 'bg-tag-blue-500/10 text-tag-blue-600',
+  video: 'bg-tag-purple-500/10 text-tag-purple-600',
+  audio: 'bg-success-500/10 text-success-700',
+  document: 'bg-tag-orange-500/10 text-tag-orange-700',
 };
 
 const KIND_FILTER_VALUES: (FileKind | 'all')[] = ['all', 'image', 'video', 'audio', 'document'];
@@ -818,7 +818,7 @@ function MediaLibraryContent({ onRefused }: { onRefused: () => void }) {
             {isLoading ? (
               <LibrarySkeleton viewMode={viewMode} />
             ) : error ? (
-              <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed py-16 text-center">
+              <div className="flex flex-col items-center gap-3 rounded-lg md:border md:border-dashed py-16 text-center">
                 <ImageIcon className="h-10 w-10 text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">{error}</p>
                 <Button variant="outline" size="sm" onClick={load}>
@@ -1144,7 +1144,7 @@ function LibraryOverview({
                 <p
                   className={cn(
                     'mt-1.5 text-[11px]',
-                    pct >= 90 ? 'text-destructive' : 'text-amber-600',
+                    pct >= 90 ? 'text-destructive' : 'text-warning-700',
                   )}
                 >
                   {pct >= 100 ? t('storage.full') : t('storage.nearlyFull')}

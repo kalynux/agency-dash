@@ -68,8 +68,11 @@ export function StatCard({
               before the hint, which is a separate thought. On a phone the hint
               moves behind the ⓘ: a sentence under each of four figures is what
               made this block taller than the list it summarises. */}
-          <p className="flex items-center gap-1 text-xs leading-snug text-muted-foreground md:text-sm">
-            <span className="truncate">{label}</span>
+          <p className="flex items-start gap-1 text-xs leading-snug text-muted-foreground md:text-sm">
+            {/* Two lines before an ellipsis: half a phone is ~150px, and
+                "Waiting for your answer" — longer still in French — was cut to
+                "Waiting for your ans…", which no longer says what it counts. */}
+            <span className="line-clamp-2">{label}</span>
             {hint && (
               <InfoHint className="md:hidden" title={label}>
                 {hint}
@@ -79,7 +82,7 @@ export function StatCard({
           <p
             className={cn(
               'mt-0.5 font-numeric text-xl font-bold leading-tight md:text-2xl',
-              tone === 'warning' && 'text-amber-600 dark:text-amber-400',
+              tone === 'warning' && 'text-warning-700 dark:text-warning-400',
             )}
           >
             {value}
@@ -92,13 +95,13 @@ export function StatCard({
           className={cn(
             // The icon is decoration a half-width phone cell can't afford.
             'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg max-md:hidden',
-            tone === 'warning' ? 'bg-amber-500/15' : 'bg-primary/10',
+            tone === 'warning' ? 'bg-warning-500/15' : 'bg-primary/10',
           )}
         >
           <Icon
             className={cn(
               'h-4 w-4',
-              tone === 'warning' ? 'text-amber-600 dark:text-amber-400' : 'text-primary',
+              tone === 'warning' ? 'text-warning-700 dark:text-warning-400' : 'text-primary',
             )}
           />
         </div>

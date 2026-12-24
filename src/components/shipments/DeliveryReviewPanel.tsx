@@ -240,7 +240,7 @@ export function DeliveryReviewPanel({ shipmentId, status }: DeliveryReviewPanelP
                   className={cn(
                     'h-6 w-6 transition-colors',
                     value <= rating
-                      ? 'fill-amber-400 text-amber-400'
+                      ? 'fill-gold-400 text-gold-500'
                       : 'text-muted-foreground/40',
                   )}
                 />
@@ -266,7 +266,7 @@ export function DeliveryReviewPanel({ shipmentId, status }: DeliveryReviewPanelP
 
           {/* The surprising half, said before it happens. */}
           {hasProse && (
-            <p className="text-xs text-amber-700 dark:text-amber-400">{t('review.prosePending')}</p>
+            <p className="text-xs text-warning-700 dark:text-warning-400">{t('review.prosePending')}</p>
           )}
 
           {error && <p className="text-sm text-destructive">{error}</p>}

@@ -104,7 +104,7 @@ function ReferredRow({ row, currency, earningNow }: {
           <span dir="ltr" className="truncate text-sm font-medium">{row.name}</span>
           <CategoryBadge category={row.category} />
           {row.earning && earningNow && (
-            <Badge variant="outline" className="border-green-500 bg-green-50 text-xs text-green-600">
+            <Badge variant="outline" className="border-success-500 bg-success-50 text-xs text-success-700 dark:bg-success-500/15 dark:text-success-400">
               {t('referrals.referred.earning')}
             </Badge>
           )}
@@ -126,9 +126,9 @@ function ReferredRow({ row, currency, earningNow }: {
 // ─── Rewards ──────────────────────────────────────────────────────────────────
 
 const REWARD_VIEW = {
-  held: { className: 'border-yellow-500 text-yellow-600 bg-yellow-50', labelKey: 'referrals.rewards.status.held' },
-  released: { className: 'border-green-500 text-green-600 bg-green-50', labelKey: 'referrals.rewards.status.released' },
-  reversed: { className: 'border-red-500 text-red-600 bg-red-50', labelKey: 'referrals.rewards.status.reversed' },
+  held: { className: 'border-warning-500 text-warning-700 bg-warning-50 dark:text-warning-400 dark:bg-warning-500/15', labelKey: 'referrals.rewards.status.held' },
+  released: { className: 'border-success-500 text-success-700 bg-success-50 dark:text-success-400 dark:bg-success-500/15', labelKey: 'referrals.rewards.status.released' },
+  reversed: { className: 'border-destructive-500 text-destructive-600 bg-destructive-50 dark:text-destructive-400 dark:bg-destructive-500/15', labelKey: 'referrals.rewards.status.reversed' },
   unknown: { className: 'border-muted-foreground/40 text-muted-foreground bg-muted', labelKey: 'referrals.rewards.status.unknown' },
 } as const;
 

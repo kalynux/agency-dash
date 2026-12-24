@@ -237,7 +237,7 @@ export function ChannelSetupDialog({
 
         {phase === 'verified' ? (
           <div className="flex flex-col items-center gap-3 py-4 text-center">
-            <div className="rounded-full bg-emerald-100 p-3 text-emerald-600">
+            <div className="rounded-full bg-success-100 p-3 text-success-700 dark:bg-success-500/15 dark:text-success-400">
               <CheckCircle2 className="h-8 w-8" />
             </div>
             <p className="text-sm text-muted-foreground">
@@ -308,7 +308,7 @@ export function ChannelSetupDialog({
                   aria-label={t('channelSetup.connect.copyCommand')}
                 >
                   {copied ? (
-                    <Check className="h-4 w-4 text-emerald-600" />
+                    <Check className="h-4 w-4 text-success-700" />
                   ) : (
                     <Copy className="h-4 w-4" />
                   )}

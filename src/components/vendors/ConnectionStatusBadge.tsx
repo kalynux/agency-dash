@@ -7,16 +7,16 @@ import type { ConnectionStatus } from '@/types/vendor-connection.types';
 /** Colour per status; the label lives in `vendors:status.*`, keyed by the enum. */
 const STATUS_STYLE: Record<ConnectionStatus, { dot: string; className: string }> = {
   pending: {
-    dot: 'bg-amber-500',
-    className: 'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-400 dark:bg-amber-950 dark:border-amber-800',
+    dot: 'bg-warning-500',
+    className: 'text-warning-700 bg-warning-50 border-warning-200 dark:text-warning-400 dark:bg-warning-950 dark:border-warning-800',
   },
   active: {
-    dot: 'bg-emerald-500',
-    className: 'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-400 dark:bg-emerald-950 dark:border-emerald-800',
+    dot: 'bg-success-500',
+    className: 'text-success-700 bg-success-50 border-success-200 dark:text-success-400 dark:bg-success-950 dark:border-success-800',
   },
   paused_reapproval: {
-    dot: 'bg-amber-500',
-    className: 'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-400 dark:bg-amber-950 dark:border-amber-800',
+    dot: 'bg-warning-500',
+    className: 'text-warning-700 bg-warning-50 border-warning-200 dark:text-warning-400 dark:bg-warning-950 dark:border-warning-800',
   },
   rejected: {
     dot: 'bg-destructive',

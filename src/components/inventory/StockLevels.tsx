@@ -46,7 +46,7 @@ export function StockSourceBadge({
     <Badge
       variant="outline"
       className={cn(
-        'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-400',
+        'border-info-200 bg-info-50 text-info-700 dark:border-info-800 dark:bg-info-950 dark:text-info-400',
         className,
       )}
     >
@@ -110,7 +110,7 @@ function OnHandFigure({ onHand, className }: { onHand: number; className?: strin
   }
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span className={cn('font-numeric font-semibold text-amber-600 dark:text-amber-400', className)}>
+      <span className={cn('font-numeric font-semibold text-warning-700 dark:text-warning-400', className)}>
         {formatNumber(onHand)}
       </span>
       <InfoHint title={t('stock.negativeTitle')} label={t('stock.negativeTitle')}>
@@ -162,7 +162,7 @@ export function CatalogStockCell({
         // Only reachable on a legacy or suspended row — unlimited stock blocks
         // activation for a warehoused product. Flagged rather than printed as a
         // number, because there is no number to print.
-        <span className="inline-flex items-center gap-1 text-sm text-amber-600 dark:text-amber-400">
+        <span className="inline-flex items-center gap-1 text-sm text-warning-700 dark:text-warning-400">
           <InfinityIcon className="h-3.5 w-3.5 flex-shrink-0" />
           {t('catalogStock.unlimited')}
         </span>
@@ -177,7 +177,7 @@ export function CatalogStockCell({
           className={cn(
             'inline-flex items-center gap-1 text-xs',
             pendingRequest.awaitingMyDecision
-              ? 'font-medium text-amber-600 dark:text-amber-400'
+              ? 'font-medium text-warning-700 dark:text-warning-400'
               : 'text-muted-foreground',
           )}
         >
@@ -238,7 +238,7 @@ export function StockOverviewSection({
             </InfoHint>
           </p>
           {isInfinite ? (
-            <p className="mt-1 inline-flex items-center gap-1.5 text-lg font-bold text-amber-600 dark:text-amber-400">
+            <p className="mt-1 inline-flex items-center gap-1.5 text-lg font-bold text-warning-700 dark:text-warning-400">
               <InfinityIcon className="h-4 w-4 flex-shrink-0" />
               {t('catalogStock.unlimited')}
             </p>
@@ -283,7 +283,7 @@ export function StockOverviewSection({
         <button
           type="button"
           onClick={() => onOpenRequest?.(pendingRequest.id)}
-          className="mt-2 flex w-full items-center justify-between gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-start text-xs text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-200 dark:hover:bg-amber-950"
+          className="mt-2 flex w-full items-center justify-between gap-2 rounded-md border border-warning-200 bg-warning-50 px-3 py-2 text-start text-xs text-warning-900 transition-colors hover:bg-warning-100 dark:border-warning-900 dark:bg-warning-950/50 dark:text-warning-200 dark:hover:bg-warning-950"
         >
           <span className="min-w-0 font-medium">
             {pendingRequest.awaitingMyDecision

@@ -166,7 +166,7 @@ export function InventoryDetailSheet({
           // platform no longer knows which building — so it is flagged, never
           // silently attributed to the primary depot. Still a warning colour;
           // the explanation sits behind the ⓘ.
-          <p className="flex items-center gap-1.5 px-3 py-2.5 text-sm font-medium text-amber-700 dark:text-amber-400">
+          <p className="flex items-center gap-1.5 px-3 py-2.5 text-sm font-medium text-warning-700 dark:text-warning-400">
             <MapPinOff className="h-3.5 w-3.5 flex-shrink-0" />
             {t('detail.unassignedLocation')}
             <InfoHint title={t('detail.unassignedLocation')}>{t('detail.unassignedHint')}</InfoHint>

@@ -164,7 +164,7 @@ export function StorageStatementSheet({
 
         {/* Restated inside the detail, because this is the screen where somebody
             is about to press Settle. */}
-        <div className="flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50 p-3 text-xs text-sky-900 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-200">
+        <div className="flex items-start gap-2 rounded-lg border border-info-200 bg-info-50 p-3 text-xs text-info-900 dark:border-info-900 dark:bg-info-950/40 dark:text-info-200">
           <Info className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />
           <p>{t('statements.recordNotice')}</p>
         </div>

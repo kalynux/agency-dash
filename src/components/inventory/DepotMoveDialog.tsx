@@ -138,7 +138,7 @@ export function DepotMoveDialog({
         </RadioGroup>
 
         {/* Stated BEFORE the confirm button, not after the fact. */}
-        <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+        <div className="flex items-start gap-2 rounded-lg border border-warning-200 bg-warning-50 p-3 text-xs text-warning-900 dark:border-warning-900 dark:bg-warning-950/40 dark:text-warning-200">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />
           <p>{t('depot.inFlightWarning')}</p>
         </div>

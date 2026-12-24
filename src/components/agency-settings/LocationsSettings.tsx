@@ -638,7 +638,7 @@ export function LocationsSettings() {
                     {fieldErrors[`${index}.geo`] ? (
                       <p className="text-xs text-destructive">{fieldErrors[`${index}.geo`]}</p>
                     ) : entry.geo ? null : entry.original ? (
-                      <p className="text-xs text-amber-600">{t('locations.legacyNoPin')}</p>
+                      <p className="text-xs text-warning-700">{t('locations.legacyNoPin')}</p>
                     ) : (
                       <p className="flex items-center gap-1 text-xs text-muted-foreground">
                         {t('locations.pinRequired')}
@@ -683,7 +683,7 @@ export function LocationsSettings() {
                       // blocks the save — say so before they hit the button.
                       entry.original &&
                       !entry.original.label && (
-                        <p className="text-xs text-amber-600">{t('locations.legacyNoLabel')}</p>
+                        <p className="text-xs text-warning-700">{t('locations.legacyNoLabel')}</p>
                       )
                     )}
                   </div>

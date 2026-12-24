@@ -35,7 +35,7 @@ export function VendorAccountStatusBadge({
       title={hint}
       className={cn(
         status === 'pending_verification'
-          ? 'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-400 dark:bg-amber-950 dark:border-amber-800'
+          ? 'text-warning-700 bg-warning-50 border-warning-200 dark:text-warning-400 dark:bg-warning-950 dark:border-warning-800'
           : 'text-muted-foreground bg-muted border-border',
         className,
       )}

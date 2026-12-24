@@ -150,7 +150,7 @@ export function NotesThread({
                   {note.visibility === 'private' && (
                     <Badge
                       variant="outline"
-                      className="gap-1 border-amber-300 px-1.5 py-0 text-[10px] text-amber-700 dark:text-amber-400"
+                      className="gap-1 border-warning-300 px-1.5 py-0 text-[10px] text-warning-700 dark:text-warning-400"
                     >
                       <Lock className="h-2.5 w-2.5" /> {t('notes.private')}
                     </Badge>

@@ -6,9 +6,9 @@ import type { CodDiscrepancyStatus } from '@/types/cod-cash.types';
 
 /** Colour per status; the label lives in `cash:discrepancyStatus.*`, keyed by the enum. */
 const STATUS_STYLE: Record<CodDiscrepancyStatus, { dot: string; className: string }> = {
-  open: { dot: 'bg-red-500', className: 'border-red-500 text-red-600 bg-red-50' },
-  resolved: { dot: 'bg-green-500', className: 'border-green-500 text-green-600 bg-green-50' },
-  written_off: { dot: 'bg-gray-400', className: 'border-gray-400 text-gray-600 bg-gray-50' },
+  open: { dot: 'bg-destructive-500', className: 'border-destructive-500 text-destructive-600 bg-destructive-50 dark:text-destructive-400 dark:bg-destructive-500/15' },
+  resolved: { dot: 'bg-success-500', className: 'border-success-500 text-success-700 bg-success-50 dark:text-success-400 dark:bg-success-500/15' },
+  written_off: { dot: 'bg-muted-foreground/50', className: 'border-input text-muted-foreground bg-muted' },
 };
 
 export function CodDiscrepancyStatusBadge({ status }: { status: CodDiscrepancyStatus }) {

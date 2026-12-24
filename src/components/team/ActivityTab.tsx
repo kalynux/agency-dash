@@ -148,7 +148,7 @@ export function ActivityTab({ setup }: { setup: TeamSetup }) {
 }
 
 const OUTCOME_STYLE = {
-  success: 'bg-success/12 text-success',
+  success: 'bg-success/[0.12] text-success',
   refused: 'bg-gold-500/15 text-gold-700 dark:text-gold-400',
   failed: 'bg-destructive/10 text-destructive',
 } as const;

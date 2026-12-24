@@ -78,27 +78,27 @@ export function statusLabel(status: string): string {
 }
 
 export const STATUS_BADGE_CLASSES: Record<TicketStatus, string> = {
-  open: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-  in_progress: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400',
-  waiting_on_admin: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
-  waiting_on_vendor: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
-  waiting_on_customer: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
-  waiting_on_agency: 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400',
-  waiting_on_agent: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400',
-  resolved: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+  open: 'bg-tag-blue-100 text-tag-blue-700 dark:bg-tag-blue-900/30 dark:text-tag-blue-400',
+  in_progress: 'bg-tag-purple-100 text-tag-purple-700 dark:bg-tag-purple-900/30 dark:text-tag-purple-400',
+  waiting_on_admin: 'bg-tag-orange-100 text-tag-orange-700 dark:bg-tag-orange-900/30 dark:text-tag-orange-400',
+  waiting_on_vendor: 'bg-warning-100 text-warning-700 dark:bg-warning-900/30 dark:text-warning-400',
+  waiting_on_customer: 'bg-warning-100 text-warning-700 dark:bg-warning-900/30 dark:text-warning-400',
+  waiting_on_agency: 'bg-tag-teal-100 text-tag-teal-700 dark:bg-tag-teal-900/30 dark:text-tag-teal-400',
+  waiting_on_agent: 'bg-tag-cyan-100 text-tag-cyan-700 dark:bg-tag-cyan-900/30 dark:text-tag-cyan-400',
+  resolved: 'bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-400',
   closed: 'bg-muted text-muted-foreground',
 };
 
 /** Dot colour used next to a status label in pills. */
 export const STATUS_DOT_CLASSES: Record<TicketStatus, string> = {
-  open: 'bg-blue-500',
-  in_progress: 'bg-purple-500',
-  waiting_on_admin: 'bg-orange-500',
-  waiting_on_vendor: 'bg-amber-500',
-  waiting_on_customer: 'bg-amber-500',
-  waiting_on_agency: 'bg-teal-500',
-  waiting_on_agent: 'bg-cyan-500',
-  resolved: 'bg-green-500',
+  open: 'bg-tag-blue-500',
+  in_progress: 'bg-tag-purple-500',
+  waiting_on_admin: 'bg-tag-orange-500',
+  waiting_on_vendor: 'bg-warning-500',
+  waiting_on_customer: 'bg-warning-500',
+  waiting_on_agency: 'bg-tag-teal-500',
+  waiting_on_agent: 'bg-tag-cyan-500',
+  resolved: 'bg-success-500',
   closed: 'bg-muted-foreground/50',
 };
 
@@ -132,17 +132,17 @@ export function priorityLabel(priority: string): string {
 
 export const PRIORITY_BADGE_CLASSES: Record<TicketPriority, string> = {
   low: 'bg-muted text-muted-foreground',
-  normal: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-  high: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
-  urgent: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+  normal: 'bg-tag-blue-100 text-tag-blue-700 dark:bg-tag-blue-900/30 dark:text-tag-blue-400',
+  high: 'bg-alert-100 text-alert-700 dark:bg-alert-900/30 dark:text-alert-400',
+  urgent: 'bg-destructive-100 text-destructive-700 dark:bg-destructive-900/30 dark:text-destructive-400',
 };
 
 /** Dot colour used next to a priority label in pills. */
 export const PRIORITY_DOT_CLASSES: Record<TicketPriority, string> = {
   low: 'bg-muted-foreground/50',
-  normal: 'bg-blue-500',
-  high: 'bg-orange-500',
-  urgent: 'bg-red-500',
+  normal: 'bg-tag-blue-500',
+  high: 'bg-alert-500',
+  urgent: 'bg-destructive-500',
 };
 
 // ─── Importance (create-time) ─────────────────────────────────────────────────
@@ -155,9 +155,9 @@ export function importanceLabel(importance: string): string {
 
 export const IMPORTANCE_BADGE_CLASSES: Record<TicketImportance, string> = {
   low: 'bg-muted text-muted-foreground',
-  medium: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
-  high: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
-  critical: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+  medium: 'bg-tag-blue-100 text-tag-blue-700 dark:bg-tag-blue-900/30 dark:text-tag-blue-400',
+  high: 'bg-alert-100 text-alert-700 dark:bg-alert-900/30 dark:text-alert-400',
+  critical: 'bg-destructive-100 text-destructive-700 dark:bg-destructive-900/30 dark:text-destructive-400',
 };
 
 // ─── Entity types (create-time "Related to") ──────────────────────────────────
@@ -283,16 +283,16 @@ interface TypeVisual {
 }
 
 const TYPE_VISUAL_BY_PREFIX: { test: (t: string) => boolean; visual: TypeVisual }[] = [
-  { test: (t) => t.startsWith('SHIPPING') || t.startsWith('DELIVERY') || t === 'ADDRESS_CHANGE', visual: { Icon: Truck, className: 'bg-cyan-100 text-cyan-600 dark:bg-cyan-900/30 dark:text-cyan-400' } },
-  { test: (t) => t.startsWith('PAYOUT') || t === 'COMMISSION_QUESTION', visual: { Icon: Wallet, className: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' } },
-  { test: (t) => t.startsWith('ORDER'), visual: { Icon: ShoppingCart, className: 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400' } },
-  { test: (t) => t.startsWith('PAYMENT') || t === 'CHARGEBACK' || t === 'INVOICE_REQUEST', visual: { Icon: CreditCard, className: 'bg-violet-100 text-violet-600 dark:bg-violet-900/30 dark:text-violet-400' } },
-  { test: (t) => t.startsWith('PRODUCT') || t === 'INVENTORY_PROBLEM' || t === 'PRICING_ISSUE' || t === 'VARIANT_ISSUE', visual: { Icon: Package, className: 'bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400' } },
-  { test: (t) => t.startsWith('BOOKING') || t === 'AVAILABILITY_PROBLEM', visual: { Icon: Calendar, className: 'bg-pink-100 text-pink-600 dark:bg-pink-900/30 dark:text-pink-400' } },
-  { test: (t) => t === 'BUG_REPORT', visual: { Icon: Bug, className: 'bg-rose-100 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400' } },
-  { test: (t) => t.startsWith('TECHNICAL') || t === 'INTEGRATION_ISSUE' || t === 'API_ACCESS', visual: { Icon: Wrench, className: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' } },
-  { test: (t) => t.startsWith('ACCOUNT') || t === 'PROFILE_UPDATE' || t === 'SECURITY_ISSUE', visual: { Icon: ShieldCheck, className: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400' } },
-  { test: (t) => t === 'POLICY_QUESTION' || t === 'COMPLIANCE' || t === 'LEGAL_REQUEST', visual: { Icon: Scale, className: 'bg-teal-100 text-teal-600 dark:bg-teal-900/30 dark:text-teal-400' } },
+  { test: (t) => t.startsWith('SHIPPING') || t.startsWith('DELIVERY') || t === 'ADDRESS_CHANGE', visual: { Icon: Truck, className: 'bg-tag-cyan-100 text-tag-cyan-700 dark:bg-tag-cyan-900/30 dark:text-tag-cyan-400' } },
+  { test: (t) => t.startsWith('PAYOUT') || t === 'COMMISSION_QUESTION', visual: { Icon: Wallet, className: 'bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-400' } },
+  { test: (t) => t.startsWith('ORDER'), visual: { Icon: ShoppingCart, className: 'bg-tag-blue-100 text-tag-blue-600 dark:bg-tag-blue-900/30 dark:text-tag-blue-400' } },
+  { test: (t) => t.startsWith('PAYMENT') || t === 'CHARGEBACK' || t === 'INVOICE_REQUEST', visual: { Icon: CreditCard, className: 'bg-tag-violet-100 text-tag-violet-600 dark:bg-tag-violet-900/30 dark:text-tag-violet-400' } },
+  { test: (t) => t.startsWith('PRODUCT') || t === 'INVENTORY_PROBLEM' || t === 'PRICING_ISSUE' || t === 'VARIANT_ISSUE', visual: { Icon: Package, className: 'bg-warning-100 text-warning-700 dark:bg-warning-900/30 dark:text-warning-400' } },
+  { test: (t) => t.startsWith('BOOKING') || t === 'AVAILABILITY_PROBLEM', visual: { Icon: Calendar, className: 'bg-tag-pink-100 text-tag-pink-600 dark:bg-tag-pink-900/30 dark:text-tag-pink-400' } },
+  { test: (t) => t === 'BUG_REPORT', visual: { Icon: Bug, className: 'bg-tag-rose-100 text-tag-rose-600 dark:bg-tag-rose-900/30 dark:text-tag-rose-400' } },
+  { test: (t) => t.startsWith('TECHNICAL') || t === 'INTEGRATION_ISSUE' || t === 'API_ACCESS', visual: { Icon: Wrench, className: 'bg-muted text-muted-foreground' } },
+  { test: (t) => t.startsWith('ACCOUNT') || t === 'PROFILE_UPDATE' || t === 'SECURITY_ISSUE', visual: { Icon: ShieldCheck, className: 'bg-tag-indigo-100 text-tag-indigo-600 dark:bg-tag-indigo-900/30 dark:text-tag-indigo-400' } },
+  { test: (t) => t === 'POLICY_QUESTION' || t === 'COMPLIANCE' || t === 'LEGAL_REQUEST', visual: { Icon: Scale, className: 'bg-tag-teal-100 text-tag-teal-700 dark:bg-tag-teal-900/30 dark:text-tag-teal-400' } },
   { test: (t) => t === 'GENERAL_SUPPORT', visual: { Icon: LifeBuoy, className: 'bg-muted text-muted-foreground' } },
 ];
 
@@ -331,11 +331,11 @@ export function openerLabel(opener: TicketOpener): string {
 
 /** Avatar fallback tint per role. */
 export const ROLE_AVATAR_CLASSES: Record<string, string> = {
-  admin: 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300',
-  agent: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
-  vendor: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
-  customer: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
-  agency: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300',
+  admin: 'bg-tag-violet-100 text-tag-violet-700 dark:bg-tag-violet-900/40 dark:text-tag-violet-300',
+  agent: 'bg-tag-blue-100 text-tag-blue-700 dark:bg-tag-blue-900/40 dark:text-tag-blue-300',
+  vendor: 'bg-success-100 text-success-700 dark:bg-success-900/40 dark:text-success-300',
+  customer: 'bg-warning-100 text-warning-700 dark:bg-warning-900/40 dark:text-warning-300',
+  agency: 'bg-tag-cyan-100 text-tag-cyan-700 dark:bg-tag-cyan-900/40 dark:text-tag-cyan-300',
 };
 
 export function roleAvatarClass(role: string): string {

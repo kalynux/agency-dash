@@ -90,7 +90,7 @@ export function StatusRequestPanel({
       </div>
 
       {isBlocked && (
-        <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-700 dark:bg-amber-950/30 dark:border-amber-900 dark:text-amber-500">
+        <div className="flex items-start gap-2 rounded-lg border border-warning-200 bg-warning-50 p-3 text-xs text-warning-700 dark:bg-warning-950/30 dark:border-warning-900 dark:text-warning-500">
           <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" />
           <div className="space-y-0.5">
             <p className="font-medium">{t('statusRequest.blocked.title')}</p>

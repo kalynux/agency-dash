@@ -42,10 +42,10 @@ export function notificationVisual(type: string): NotificationVisual {
   // account. Nothing else in the inbox is about the account's existence, so it
   // gets the destructive red no other stream uses.
   if (type === 'account.closure_requested')
-    return { icon: ShieldAlert, dot: 'bg-red-500', chip: 'bg-red-100 text-red-600' };
+    return { icon: ShieldAlert, dot: 'bg-destructive-500', chip: 'bg-destructive-100 text-destructive-600 dark:bg-destructive-500/15 dark:text-destructive-400' };
   // Billing/plan events first — `shipment.cap.exceeded` is a plan alert, not a shipment.
   if (type.startsWith('plan') || type === 'shipment.cap.exceeded')
-    return { icon: CalendarClock, dot: 'bg-amber-500', chip: 'bg-amber-100 text-amber-600' };
+    return { icon: CalendarClock, dot: 'bg-warning-500', chip: 'bg-warning-100 text-warning-700 dark:bg-warning-500/15 dark:text-warning-400' };
   // COD LIMITS (2026-10-02) — the whole `codLimitUpdates` preference reads as one
   // stream, before the `shipment` / `connection` / `cod` prefixes below would
   // scatter it across three. The gauge icon is the Cash → Summary limit card's.
@@ -53,34 +53,34 @@ export function notificationVisual(type: string): NotificationVisual {
   // `shipment.assignment.cod_limit_blocked` replaces `.unfilled`, so they must
   // NOT look like routine shipment traffic.
   if (isCodLimitType(type))
-    return { icon: Gauge, dot: 'bg-orange-500', chip: 'bg-orange-100 text-orange-600' };
+    return { icon: Gauge, dot: 'bg-alert-500', chip: 'bg-alert-100 text-alert-700 dark:bg-alert-500/15 dark:text-alert-400' };
   // DELIVERY-FEE PROPOSALS (2026-10-02) — a price negotiation with the vendor,
   // not a delivery update, so not the shipment truck.
   // `combined_delivery_request.received` (ADR-A11) is the same negotiation, opened
   // by a customer instead — one stream, one look.
   if (type.startsWith('delivery_fee_proposal') || type.startsWith('combined_delivery_request'))
-    return { icon: Receipt, dot: 'bg-cyan-500', chip: 'bg-cyan-100 text-cyan-600' };
+    return { icon: Receipt, dot: 'bg-tag-cyan-500', chip: 'bg-tag-cyan-100 text-tag-cyan-700 dark:bg-tag-cyan-500/15 dark:text-tag-cyan-400' };
   // WAREHOUSING, before the media-quota branch below — `storage.*` covers both
   // families and the two mean entirely different things. A stock request is a
   // decision to make, not a quota alarm, so it takes the Inventory nav's own icon
   // (which is where it deep-links) rather than the amber warning language shared
   // by `plan` and `cod`.
   if (type.startsWith('storage.stock_request') || type === 'storage.depot_changed')
-    return { icon: Boxes, dot: 'bg-violet-500', chip: 'bg-violet-100 text-violet-600' };
+    return { icon: Boxes, dot: 'bg-tag-violet-500', chip: 'bg-tag-violet-100 text-tag-violet-600 dark:bg-tag-violet-500/15 dark:text-tag-violet-400' };
   // Media storage crossed an 80/90/100% band (see api-doc/agency/storage.md §4).
   if (type.startsWith('storage'))
-    return { icon: HardDrive, dot: 'bg-amber-500', chip: 'bg-amber-100 text-amber-600' };
-  if (type.startsWith('shipment')) return { icon: Truck, dot: 'bg-blue-500', chip: 'bg-blue-100 text-blue-600' };
+    return { icon: HardDrive, dot: 'bg-warning-500', chip: 'bg-warning-100 text-warning-700 dark:bg-warning-500/15 dark:text-warning-400' };
+  if (type.startsWith('shipment')) return { icon: Truck, dot: 'bg-tag-blue-500', chip: 'bg-tag-blue-100 text-tag-blue-600 dark:bg-tag-blue-500/15 dark:text-tag-blue-400' };
   // `agent_contract.*` before `connection`: both are handshakes, but one is with
   // a courier and the other with a vendor, and they read as separate streams.
   if (type.startsWith('agent_contract'))
-    return { icon: UserCheck, dot: 'bg-teal-500', chip: 'bg-teal-100 text-teal-600' };
-  if (type.startsWith('connection')) return { icon: Handshake, dot: 'bg-indigo-500', chip: 'bg-indigo-100 text-indigo-600' };
-  if (type.startsWith('payout')) return { icon: Wallet, dot: 'bg-green-500', chip: 'bg-green-100 text-green-600' };
-  if (type.startsWith('cod')) return { icon: Banknote, dot: 'bg-amber-500', chip: 'bg-amber-100 text-amber-600' };
+    return { icon: UserCheck, dot: 'bg-tag-teal-500', chip: 'bg-tag-teal-100 text-tag-teal-700 dark:bg-tag-teal-500/15 dark:text-tag-teal-400' };
+  if (type.startsWith('connection')) return { icon: Handshake, dot: 'bg-tag-indigo-500', chip: 'bg-tag-indigo-100 text-tag-indigo-600 dark:bg-tag-indigo-500/15 dark:text-tag-indigo-400' };
+  if (type.startsWith('payout')) return { icon: Wallet, dot: 'bg-success-500', chip: 'bg-success-100 text-success-700 dark:bg-success-500/15 dark:text-success-400' };
+  if (type.startsWith('cod')) return { icon: Banknote, dot: 'bg-warning-500', chip: 'bg-warning-100 text-warning-700 dark:bg-warning-500/15 dark:text-warning-400' };
   // TEAM (2026-12-23) — an invitation was accepted or declined. The Team menu's icon.
-  if (type.startsWith('team.')) return { icon: UsersRound, dot: 'bg-sky-500', chip: 'bg-sky-100 text-sky-600' };
-  return { icon: Bell, dot: 'bg-gray-500', chip: 'bg-gray-100 text-gray-600' };
+  if (type.startsWith('team.')) return { icon: UsersRound, dot: 'bg-info-500', chip: 'bg-info-100 text-info-700 dark:bg-info-500/15 dark:text-info-400' };
+  return { icon: Bell, dot: 'bg-muted-foreground', chip: 'bg-muted text-muted-foreground' };
 }
 
 // ─── Notification deep links ──────────────────────────────────────────────────

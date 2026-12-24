@@ -20,6 +20,14 @@ import { cn } from '@/lib/utils';
  * behaves the same. Compose them directly, or use {@link AsyncBoundary}.
  */
 
+/**
+ * The dashed frame is how an empty or failed block reads as "this is where the
+ * list would be" inside a desktop card. On a phone the page has no card frames
+ * (see listSurfaceClass), so a dashed box became the one framed thing on the
+ * screen — floating in the middle of nothing. Below md the state is plain
+ * centred content instead.
+ */
+const EMPTY_FRAME = 'md:border';
 // ─── Loading ────────────────────────────────────────────────────────────────
 
 export function LoadingState({
@@ -83,7 +91,7 @@ export function ErrorState({
   const message = getApiErrorMessage(error);
   const requestId = getRequestId(error);
   return (
-    <Empty className={cn('border', className)}>
+    <Empty className={cn(EMPTY_FRAME, className)}>
       <EmptyHeader>
         <EmptyMedia variant="icon" className="bg-destructive/10">
           <AlertCircle className="text-destructive" />
@@ -128,7 +136,7 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <Empty className={cn('border', className)}>
+    <Empty className={cn(EMPTY_FRAME, className)}>
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <Icon />

@@ -189,7 +189,7 @@ export function AssignmentPanel({ detail, agents, onChanged }: AssignmentPanelPr
               </p>
               <p className="text-xs text-muted-foreground">{detail.agent.phone}</p>
             </div>
-            <Badge variant="outline" className="gap-1 text-emerald-600 border-emerald-200">
+            <Badge variant="outline" className="gap-1 text-success-700 border-success-200">
               <UserCheck className="w-3 h-3" /> {t('assignment.accepted')}
             </Badge>
           </div>
@@ -208,9 +208,9 @@ export function AssignmentPanel({ detail, agents, onChanged }: AssignmentPanelPr
 
       {/* Live offer / broadcast (best-effort) */}
       {pendingOffer && !hasBoundAgent && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 space-y-2">
+        <div className="rounded-lg border border-warning-200 bg-warning-50 p-3 space-y-2 dark:border-warning-500/30 dark:bg-warning-500/15">
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-sm text-amber-900">
+            <div className="flex items-center gap-2 text-sm text-warning-900 dark:text-warning-200">
               {isBroadcasting ? (
                 <Radar className="w-4 h-4 flex-shrink-0" />
               ) : (
@@ -240,7 +240,7 @@ export function AssignmentPanel({ detail, agents, onChanged }: AssignmentPanelPr
             </Button>
           </div>
           {isBroadcasting && (
-            <p className="text-xs text-amber-800">{t('assignment.broadcastExplainer')}</p>
+            <p className="text-xs text-warning-800 dark:text-warning-200">{t('assignment.broadcastExplainer')}</p>
           )}
         </div>
       )}
@@ -441,7 +441,7 @@ export function AssignmentPanel({ detail, agents, onChanged }: AssignmentPanelPr
             <p>{t('assignment.handoverNote', { note: detail.handover.pickup.note })}</p>
           )}
           {detail.handover.pickup.isFallback && (
-            <p className="text-amber-600">{t('assignment.handoverFallback')}</p>
+            <p className="text-warning-700">{t('assignment.handoverFallback')}</p>
           )}
         </div>
       )}

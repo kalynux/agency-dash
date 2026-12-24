@@ -179,14 +179,14 @@ export function DepositsTab() {
     <div className="space-y-6">
       {/* Declarations alert */}
       {declaredCount > 0 && (
-        <Card className={cn(compactCardClass, 'border-amber-200 bg-amber-50/60')}>
+        <Card className={cn(compactCardClass, 'border-warning-200 bg-warning-50/60 dark:border-warning-500/30 dark:bg-warning-500/10')}>
           <CardContent className="p-4 flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+            <AlertTriangle className="w-5 h-5 text-warning-700 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="text-sm font-medium text-amber-900">
+              <p className="text-sm font-medium text-warning-900 dark:text-warning-200">
                 {t('deposits.alertTitle', { count: declaredCount })}
               </p>
-              <p className="text-xs text-amber-700 mt-0.5">{t('deposits.alertBody')}</p>
+              <p className="text-xs text-warning-700 mt-0.5 dark:text-warning-300">{t('deposits.alertBody')}</p>
             </div>
             {status !== 'declared' && (
               <Button

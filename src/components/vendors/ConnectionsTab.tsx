@@ -346,7 +346,7 @@ export function ConnectionsTab({ onConnectionChange }: ConnectionsTabProps) {
           <Button variant="outline" onClick={load}>{t('common:actions.retry')}</Button>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-10 border border-dashed rounded-xl">
+        <div className="text-center py-10 md:border md:border-dashed rounded-xl">
           <Store className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
           <p className="text-sm text-muted-foreground">
             {query ? t('connections.emptyFiltered') : t('connections.empty')}

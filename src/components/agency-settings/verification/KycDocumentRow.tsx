@@ -112,7 +112,7 @@ export function KycDocumentRow({ doc, onDelete, deleting }: KycDocumentRowProps)
             route will not serve it either, so "missing" and "deleted" are both
             the wrong word. */}
         {blocked ? (
-          <span className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400">
+          <span className="flex items-center gap-1.5 text-xs text-warning-700 dark:text-warning-400">
             <HardDrive className="h-3.5 w-3.5" />
             {t('verification.document.quotaBlocked')}
           </span>

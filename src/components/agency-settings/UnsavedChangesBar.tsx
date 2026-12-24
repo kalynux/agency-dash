@@ -59,8 +59,8 @@ export function UnsavedChangesBar({ visible, saving, onDiscard, onSave }: Unsave
         className="pointer-events-auto flex w-full max-w-sm items-center gap-2 rounded-full bg-foreground py-1.5 ps-3.5 pe-1.5 text-background shadow-2xl ring-1 ring-foreground/10 animate-fade-in md:w-auto md:max-w-none md:gap-3 md:ps-4"
       >
         <span className="relative flex h-2 w-2 flex-shrink-0">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-500 opacity-60" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-warning-500 opacity-60" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-warning-500" />
         </span>
         <p className="min-w-0 flex-1 truncate text-sm font-medium md:flex-none">
           {/* The full label truncated to "Modifications n…" on a phone. */}

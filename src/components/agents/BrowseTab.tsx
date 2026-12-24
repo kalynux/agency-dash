@@ -94,7 +94,7 @@ function ContractActionSlot({
 
   if (contract.status === 'active') {
     return (
-      <Badge variant="secondary" className="text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-400 dark:bg-emerald-950 dark:border-emerald-800">
+      <Badge variant="secondary" className="text-success-700 bg-success-50 border-success-200 dark:text-success-400 dark:bg-success-950 dark:border-success-800">
         {t('browse.onRoster')}
       </Badge>
     );

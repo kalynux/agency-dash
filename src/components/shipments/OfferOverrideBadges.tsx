@@ -17,12 +17,12 @@ export function OfferOverrideBadges({ offer }: { offer: Pick<ShipmentOffer, 'cov
   return (
     <div className="flex flex-wrap gap-1.5">
       {offer.coverageForced && (
-        <Badge variant="outline" className="gap-1 font-normal text-amber-800 border-amber-300 dark:text-amber-300 dark:border-amber-800">
+        <Badge variant="outline" className="gap-1 font-normal text-warning-800 border-warning-300 dark:text-warning-300 dark:border-warning-800">
           <MapPinOff className="w-3 h-3" /> {t('offerFlags.coverageForced')}
         </Badge>
       )}
       {offer.codLimitForced && (
-        <Badge variant="outline" className="gap-1 font-normal text-amber-800 border-amber-300 dark:text-amber-300 dark:border-amber-800">
+        <Badge variant="outline" className="gap-1 font-normal text-warning-800 border-warning-300 dark:text-warning-300 dark:border-warning-800">
           <Banknote className="w-3 h-3" /> {t('offerFlags.codLimitForced')}
         </Badge>
       )}

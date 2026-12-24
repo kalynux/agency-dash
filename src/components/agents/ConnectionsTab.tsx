@@ -67,11 +67,11 @@ import { usePageRefresh } from '@/store/pageRefresh.store';
 type DispatchState = 'ready' | 'offline' | 'on_break' | 'at_capacity' | 'blocked';
 
 const DISPATCH_STYLE: Record<DispatchState, { dot: string; text: string }> = {
-  ready: { dot: 'bg-emerald-500', text: 'text-emerald-600' },
-  on_break: { dot: 'bg-amber-500', text: 'text-amber-600' },
-  at_capacity: { dot: 'bg-amber-500', text: 'text-amber-600' },
+  ready: { dot: 'bg-success-500', text: 'text-success-700' },
+  on_break: { dot: 'bg-warning-500', text: 'text-warning-700' },
+  at_capacity: { dot: 'bg-warning-500', text: 'text-warning-700' },
   offline: { dot: 'bg-muted-foreground/50', text: 'text-muted-foreground' },
-  blocked: { dot: 'bg-red-500', text: 'text-red-600' },
+  blocked: { dot: 'bg-destructive-500', text: 'text-destructive-600' },
 };
 
 /**
@@ -262,7 +262,7 @@ export function ConnectionsTab({ onContractChange, openContractId }: Connections
           <Button variant="outline" onClick={refetch}>{t('common:actions.retry')}</Button>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-10 border border-dashed rounded-xl">
+        <div className="text-center py-10 md:border md:border-dashed rounded-xl">
           <Users className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
           <p className="text-sm text-muted-foreground">
             {query
@@ -377,7 +377,7 @@ export function ConnectionsTab({ onContractChange, openContractId }: Connections
                         )}
                         <span aria-hidden className="flex-shrink-0 opacity-40">·</span>
                         <span className="flex flex-shrink-0 items-center gap-1">
-                          <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
+                          <Star className="w-3 h-3 text-gold-500 fill-gold-400" />
                           {agent.trustScore}
                         </span>
                         {membership.status === 'active' && (
@@ -395,7 +395,7 @@ export function ConnectionsTab({ onContractChange, openContractId }: Connections
                             <span aria-hidden className="flex-shrink-0 opacity-40">·</span>
                             {/* Truncates rather than clipping mid-word when the
                                 row is narrow (the terms icon costs 40px). */}
-                            <span className="min-w-0 truncate text-amber-600">
+                            <span className="min-w-0 truncate text-warning-700">
                               {t('connections.holdsCash', { amount: formatNumber(cashHeld) })}
                             </span>
                           </>

@@ -113,10 +113,10 @@ const KIND_ICONS: Record<FileKind, typeof ImageIcon> = {
 };
 
 const KIND_TINTS: Record<FileKind, string> = {
-  image: 'bg-blue-500/10 text-blue-600',
-  video: 'bg-purple-500/10 text-purple-600',
-  document: 'bg-orange-500/10 text-orange-600',
-  audio: 'bg-emerald-500/10 text-emerald-600',
+  image: 'bg-tag-blue-500/10 text-tag-blue-600',
+  video: 'bg-tag-purple-500/10 text-tag-purple-600',
+  document: 'bg-tag-orange-500/10 text-tag-orange-700',
+  audio: 'bg-success-500/10 text-success-700',
 };
 
 const ALL_KINDS: FileKind[] = ['image', 'video', 'document', 'audio'];

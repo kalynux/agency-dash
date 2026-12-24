@@ -391,7 +391,7 @@ export function AccountClosure() {
           {blockers.length === 0 ? (
             <Card className="py-0">
               <CardContent className="flex items-center gap-3 p-4 text-sm">
-                <CheckCircle2 className="h-5 w-5 flex-shrink-0 text-green-600" />
+                <CheckCircle2 className="h-5 w-5 flex-shrink-0 text-success-700" />
                 {t('closure.blockers.none')}
               </CardContent>
             </Card>

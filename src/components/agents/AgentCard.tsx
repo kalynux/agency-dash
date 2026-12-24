@@ -16,8 +16,8 @@ import type { AgentDirectoryItem } from '@/types/agent.types';
  * backend types these as strings rather than a closed enum.
  */
 const AVAILABILITY_STYLE: Record<string, string> = {
-  online: 'text-emerald-600',
-  on_break: 'text-amber-600',
+  online: 'text-success-700',
+  on_break: 'text-warning-700',
   offline: 'text-muted-foreground',
 };
 
@@ -77,7 +77,7 @@ export function AgentCard({ agent, onInfo, rightSlot }: AgentCardProps) {
                   {agent.vehicleType ? formatVehicleType(agent.vehicleType) : t('vehicle.none')}
                 </span>
                 <span className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
-                  <Star className="w-2.5 h-2.5 text-yellow-400 fill-yellow-400" />
+                  <Star className="w-2.5 h-2.5 text-gold-500 fill-gold-400" />
                   {t('card.trust', { score: agent.trustScore })}
                 </span>
                 {/* Since 2026-09-27 the directory lists unverified agents too.
@@ -85,7 +85,7 @@ export function AgentCard({ agent, onInfo, rightSlot }: AgentCardProps) {
                     badge, never a reason to hide the row or disable Request.
                     Strict `false`: an absent flag is no claim either way. */}
                 {agent.kycVerified === false && (
-                  <span className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-400">
+                  <span className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded bg-warning-50 text-warning-700 dark:bg-warning-950 dark:text-warning-400">
                     <Banknote className="w-2.5 h-2.5" />
                     {t('card.notVerifiedCod')}
                   </span>

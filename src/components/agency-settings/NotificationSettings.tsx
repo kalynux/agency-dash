@@ -557,7 +557,7 @@ export function NotificationSettings() {
                     {e.hasCaveat && (
                       <InfoHint label={t('notifications.events.aboutLabel', { event: label })}>
                         {tx(t, `notifications.events.${e.key}Description`)}
-                        <span className="mt-2 block text-amber-600">
+                        <span className="mt-2 block text-warning-700">
                           {tx(t, `notifications.events.${e.key}Caveat`)}
                         </span>
                       </InfoHint>

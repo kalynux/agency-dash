@@ -195,16 +195,16 @@ export function StockTab() {
           pushed the list itself below the fold — there the banner is its one-line
           title, and the body opens from the ⓘ. */}
       {countsAreDerived && (
-        <div className="flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2.5 text-sm text-sky-900 dark:border-sky-900 dark:bg-sky-950/50 dark:text-sky-200 md:p-3">
+        <div className="flex items-start gap-2 rounded-lg border border-info-200 bg-info-50 px-3 py-2.5 text-sm text-info-900 dark:border-info-900 dark:bg-info-950/50 dark:text-info-200 md:p-3">
           <Info className="mt-0.5 h-4 w-4 flex-shrink-0 max-md:hidden" />
           <p className="min-w-0 flex-1">
             <span className="font-medium">{t('derived.bannerTitle')}</span>{' '}
-            <span className="text-sky-800 max-md:hidden dark:text-sky-300">
+            <span className="text-info-800 max-md:hidden dark:text-info-300">
               {t('derived.bannerBody')}
             </span>
           </p>
           <InfoHint
-            className="text-sky-700 hover:text-sky-900 md:hidden dark:text-sky-300"
+            className="text-info-700 hover:text-info-900 md:hidden dark:text-info-300"
             align="end"
             label={t('derived.bannerTitle')}
             title={t('derived.bannerTitle')}

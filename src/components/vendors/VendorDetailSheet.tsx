@@ -64,7 +64,7 @@ function PolicyCard({
             className={cn(
               'shrink-0 rounded-full px-2 py-0.5 text-xs font-medium',
               status.ok
-                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400'
+                ? 'bg-success-50 text-success-700 dark:bg-success-950 dark:text-success-400'
                 : 'bg-muted text-muted-foreground',
             )}
           >
@@ -193,12 +193,12 @@ export function VendorDetailSheet({ vendor, open, onOpenChange, footerSlot }: Ve
               )}
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {vendor.kycVerified ? (
-                  <Badge variant="secondary" className="gap-1 border-emerald-200 bg-emerald-50 text-xs font-medium text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-400">
+                  <Badge variant="secondary" className="gap-1 border-success-200 bg-success-50 text-xs font-medium text-success-700 dark:border-success-800 dark:bg-success-950 dark:text-success-400">
                     <ShieldCheck className="h-3 w-3" />
                     {t('detail.kycVerified')}
                   </Badge>
                 ) : (
-                  <Badge variant="secondary" className="gap-1 border-amber-200 bg-amber-50 text-xs font-medium text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400">
+                  <Badge variant="secondary" className="gap-1 border-warning-200 bg-warning-50 text-xs font-medium text-warning-700 dark:border-warning-800 dark:bg-warning-950 dark:text-warning-400">
                     <Shield className="h-3 w-3" />
                     {t('detail.unverified')}
                   </Badge>

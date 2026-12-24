@@ -16,9 +16,9 @@ import {
 type InboxBadge = 'awaitingYou' | 'acceptedAwaitingPayment' | 'accepted' | 'declined' | 'withdrawn';
 
 const BADGE_CLASS: Record<InboxBadge, string> = {
-  awaitingYou: 'text-amber-700 border-amber-300 dark:text-amber-300 dark:border-amber-800',
-  acceptedAwaitingPayment: 'text-sky-700 border-sky-300 dark:text-sky-300 dark:border-sky-800',
-  accepted: 'text-emerald-700 border-emerald-300 dark:text-emerald-400 dark:border-emerald-800',
+  awaitingYou: 'text-warning-700 border-warning-300 dark:text-warning-300 dark:border-warning-800',
+  acceptedAwaitingPayment: 'text-info-700 border-info-300 dark:text-info-300 dark:border-info-800',
+  accepted: 'text-success-700 border-success-300 dark:text-success-400 dark:border-success-800',
   declined: 'text-destructive border-destructive/40',
   withdrawn: 'text-muted-foreground',
 };
@@ -121,7 +121,7 @@ export function PayerProposalCard({ proposal: p, summary, onChanged }: PayerProp
       )}
 
       {payerAcceptedAwaitingPayment(p) && p.topup && (
-        <p className="text-xs text-amber-700 dark:text-amber-300">
+        <p className="text-xs text-warning-700 dark:text-warning-300">
           {t('deliveryFee.payer.awaitingPayment', { amount: money(p.topup.amount) })}
         </p>
       )}

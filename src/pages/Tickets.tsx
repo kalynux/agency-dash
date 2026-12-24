@@ -314,7 +314,7 @@ export function Tickets() {
       {isLoading ? (
         <TicketListSkeleton />
       ) : error ? (
-        <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed py-16 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-lg md:border md:border-dashed py-16 text-center">
           <TicketIcon className="h-10 w-10 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">{error}</p>
           <Button variant="outline" size="sm" onClick={() => load()}>{t('common:actions.retry')}</Button>

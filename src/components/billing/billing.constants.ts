@@ -67,7 +67,7 @@ export function methodTypeLabel(type: PaymentMethodType): string {
 export const PLAN_ACCENTS: Record<string, string> = {
   agency_free: 'border-muted',
   agency_growth: 'border-primary',
-  agency_scale: 'border-amber-500',
+  agency_scale: 'border-warning-500',
 };
 
 export function planAccent(code: string): string {

@@ -66,7 +66,7 @@ export function DepotCell({ item }: { item: InventoryListItem }) {
 
   if (!item.location) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-sm text-amber-600 dark:text-amber-400">
+      <span className="inline-flex items-center gap-1.5 text-sm text-warning-700 dark:text-warning-400">
         <MapPinOff className="h-3.5 w-3.5 flex-shrink-0" />
         {t('table.unassignedLocation')}
       </span>
@@ -125,7 +125,7 @@ export function RowBadges({ item, className }: { item: InventoryListItem; classN
       {suspended && (
         <Badge
           variant="outline"
-          className="gap-1 border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400"
+          className="gap-1 border-warning-200 bg-warning-50 text-warning-700 dark:border-warning-800 dark:bg-warning-950 dark:text-warning-400"
         >
           <Ban className="h-3 w-3" />
           {t('table.suspendedBadge')}
@@ -142,7 +142,7 @@ export function RowBadges({ item, className }: { item: InventoryListItem; classN
             className={cn(
               'gap-1 transition-colors',
               pending.awaitingMyDecision
-                ? 'border-amber-300 bg-amber-100 text-amber-800 hover:bg-amber-200 dark:border-amber-700 dark:bg-amber-900/60 dark:text-amber-300'
+                ? 'border-warning-300 bg-warning-100 text-warning-800 hover:bg-warning-200 dark:border-warning-700 dark:bg-warning-900/60 dark:text-warning-300'
                 : 'hover:bg-muted',
             )}
           >
@@ -297,7 +297,7 @@ export function InventoryCard({
           </p>
         ) : (
           // A deleted depot is a problem to fix, so it keeps its warning colour.
-          <p className="flex items-center gap-1.5 font-medium text-amber-600 dark:text-amber-400">
+          <p className="flex items-center gap-1.5 font-medium text-warning-700 dark:text-warning-400">
             <MapPinOff className="h-3.5 w-3.5 flex-shrink-0" />
             {t('table.unassignedLocation')}
           </p>

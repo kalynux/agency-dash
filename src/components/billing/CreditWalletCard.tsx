@@ -35,12 +35,12 @@ export function CreditWalletCard({ balance, packs, onBuyPack }: CreditWalletCard
         <CardDescription className="md:hidden">{t('wallet.descriptionShort')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5 max-md:px-0">
-        <div className={cn('rounded-lg border p-4', negative ? 'border-red-200 bg-red-50' : 'bg-muted/30')}>
+        <div className={cn('rounded-lg border p-4', negative ? 'border-destructive-200 bg-destructive-50 dark:border-destructive-500/30 dark:bg-destructive-500/15' : 'bg-muted/30')}>
           <p className="text-xs text-muted-foreground">{t('wallet.currentBalance')}</p>
-          <p className={cn('text-3xl font-bold', negative && 'text-red-600')}>{formatCredits(balance)}</p>
+          <p className={cn('text-3xl font-bold', negative && 'text-destructive-600')}>{formatCredits(balance)}</p>
           <p className="text-xs text-muted-foreground">{t('wallet.creditsUnit')}</p>
           {negative && (
-            <div className="mt-3 flex items-start gap-2 text-xs text-red-700">
+            <div className="mt-3 flex items-start gap-2 text-xs text-destructive-700">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />
               <p>{t('wallet.negative')}</p>
             </div>

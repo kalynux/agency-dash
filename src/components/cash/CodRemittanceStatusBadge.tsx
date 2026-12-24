@@ -6,9 +6,9 @@ import type { CodRemittanceStatus } from '@/types/cod-cash.types';
 
 /** Colour per status; the label lives in `cash:remittanceStatus.*`, keyed by the enum. */
 const STATUS_STYLE: Record<CodRemittanceStatus, { dot: string; className: string }> = {
-  declared: { dot: 'bg-yellow-500', className: 'border-yellow-500 text-yellow-600 bg-yellow-50' },
-  confirmed: { dot: 'bg-green-500', className: 'border-green-500 text-green-600 bg-green-50' },
-  rejected: { dot: 'bg-red-500', className: 'border-red-500 text-red-600 bg-red-50' },
+  declared: { dot: 'bg-warning-500', className: 'border-warning-500 text-warning-700 bg-warning-50 dark:text-warning-400 dark:bg-warning-500/15' },
+  confirmed: { dot: 'bg-success-500', className: 'border-success-500 text-success-700 bg-success-50 dark:text-success-400 dark:bg-success-500/15' },
+  rejected: { dot: 'bg-destructive-500', className: 'border-destructive-500 text-destructive-600 bg-destructive-50 dark:text-destructive-400 dark:bg-destructive-500/15' },
 };
 
 export function CodRemittanceStatusBadge({ status }: { status: CodRemittanceStatus }) {

@@ -43,9 +43,9 @@ const SORTS: Record<SortOption, Pick<ListDeliverableProductsParams, 'sortBy' | '
 };
 
 const STATUS_CLASS: Record<string, string> = {
-  active: 'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-400 dark:bg-emerald-950 dark:border-emerald-800',
-  pending_review: 'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-400 dark:bg-amber-950 dark:border-amber-800',
-  suspended: 'text-red-700 bg-red-50 border-red-200 dark:text-red-400 dark:bg-red-950 dark:border-red-800',
+  active: 'text-success-700 bg-success-50 border-success-200 dark:text-success-400 dark:bg-success-950 dark:border-success-800',
+  pending_review: 'text-warning-700 bg-warning-50 border-warning-200 dark:text-warning-400 dark:bg-warning-950 dark:border-warning-800',
+  suspended: 'text-destructive-700 bg-destructive-50 border-destructive-200 dark:text-destructive-400 dark:bg-destructive-950 dark:border-destructive-800',
 };
 
 const EMPTY_META: DeliverableProductsMeta = { total: 0, page: 1, limit: PAGE_LIMIT, pages: 1, totalPages: 1 };
@@ -598,9 +598,9 @@ function DepotChip({
       className={cn(
         'inline-flex max-w-full items-center gap-1 rounded-md border px-2 py-0.5 text-[11px]',
         !depot.counted
-          ? 'border-dashed border-amber-300 bg-amber-50/60 text-amber-800 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
+          ? 'border-dashed border-warning-300 bg-warning-50/60 text-warning-800 dark:border-warning-700 dark:bg-warning-950/40 dark:text-warning-300'
           : depot.quantityOnHand > 0
-            ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+            ? 'border-success-200 bg-success-50 text-success-800 dark:border-success-800 dark:bg-success-950 dark:text-success-300'
             : 'border-border bg-muted text-muted-foreground',
       )}
     >

@@ -269,8 +269,8 @@ function SeatsCard({ setup }: { setup: TeamSetup }) {
 }
 
 const STATUS_STYLE: Record<MemberDisplayStatus, string> = {
-  active: 'bg-success/12 text-success',
-  invited: 'bg-info-500/10 text-info-600 dark:text-info-500',
+  active: 'bg-success/[0.12] text-success',
+  invited: 'bg-info-500/10 text-info-700 dark:text-info-500',
   expired: 'bg-muted text-muted-foreground',
   suspended: 'bg-gold-500/15 text-gold-700 dark:text-gold-400',
   removed: 'bg-muted text-muted-foreground',

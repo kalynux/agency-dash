@@ -17,28 +17,28 @@ import type { PayoutStatusView } from '@/types/earnings.types';
  */
 export const PAYOUT_STATUS_VIEW = {
   pending: {
-    className: 'border-yellow-500 text-yellow-600 bg-yellow-50',
+    className: 'border-warning-500 text-warning-700 bg-warning-50 dark:text-warning-400 dark:bg-warning-500/15',
     labelKey: 'earnings.status.pending',
     noteKey: 'earnings.statusNote.pending',
   },
   processing: {
-    className: 'border-blue-500 text-blue-600 bg-blue-50',
+    className: 'border-info-500 text-info-700 bg-info-50 dark:text-info-400 dark:bg-info-500/15',
     labelKey: 'earnings.status.processing',
     noteKey: 'earnings.statusNote.processing',
   },
   paid: {
-    className: 'border-green-500 text-green-600 bg-green-50',
+    className: 'border-success-500 text-success-700 bg-success-50 dark:text-success-400 dark:bg-success-500/15',
     labelKey: 'earnings.status.paid',
     // The only status that needs no qualifier: the money arrived.
     noteKey: null,
   },
   rejected: {
-    className: 'border-red-500 text-red-600 bg-red-50',
+    className: 'border-destructive-500 text-destructive-600 bg-destructive-50 dark:text-destructive-400 dark:bg-destructive-500/15',
     labelKey: 'earnings.status.rejected',
     noteKey: 'earnings.statusNote.rejected',
   },
   failed: {
-    className: 'border-orange-500 text-orange-600 bg-orange-50',
+    className: 'border-alert-500 text-alert-700 bg-alert-50 dark:text-alert-400 dark:bg-alert-500/15',
     labelKey: 'earnings.status.failed',
     noteKey: 'earnings.statusNote.failed',
   },

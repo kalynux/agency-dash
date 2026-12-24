@@ -255,8 +255,8 @@ export function AddressSearchInput({
       )}
 
       {value && (
-        <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 dark:border-emerald-900 dark:bg-emerald-950/40">
-          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+        <div className="flex items-start gap-2 rounded-lg border border-success-200 bg-success-50 px-3 py-2 dark:border-success-900 dark:bg-success-950/40">
+          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-success-700" />
           <div className="min-w-0 flex-1">
             <p className="text-sm">{value.formatted_address}</p>
             <p className="text-[11px] text-muted-foreground">

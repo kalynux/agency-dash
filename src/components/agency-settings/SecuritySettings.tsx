@@ -316,7 +316,7 @@ function ChangePasswordCard() {
       />
       <CardContent className="max-md:px-0">
         {apiError && (
-          <div role="alert" className="mb-4 p-3 text-sm bg-red-50 text-red-600 rounded-lg border border-red-200">
+          <div role="alert" className="mb-4 p-3 text-sm bg-destructive-50 text-destructive-600 rounded-lg border border-destructive-200 dark:bg-destructive-500/15 dark:text-destructive-400 dark:border-destructive-500/30">
             {apiError}
           </div>
         )}
@@ -331,7 +331,7 @@ function ChangePasswordCard() {
           <div className="space-y-2">
             <Label htmlFor="old-password">{t('security.password.current')}</Label>
             <PasswordInput id="old-password" autoComplete="current-password" {...register('oldPassword')} />
-            {errors.oldPassword && <p className="text-xs text-red-500" role="alert">{errors.oldPassword.message}</p>}
+            {errors.oldPassword && <p className="text-xs text-destructive-600" role="alert">{errors.oldPassword.message}</p>}
           </div>
           <div className="space-y-2">
             {/* The rules sit under the whole form on desktop; on a phone they
@@ -340,12 +340,12 @@ function ChangePasswordCard() {
               {t('security.password.new')}
             </FieldLabel>
             <PasswordInput id="new-password" autoComplete="new-password" {...register('newPassword')} />
-            {errors.newPassword && <p className="text-xs text-red-500" role="alert">{errors.newPassword.message}</p>}
+            {errors.newPassword && <p className="text-xs text-destructive-600" role="alert">{errors.newPassword.message}</p>}
           </div>
           <div className="space-y-2">
             <Label htmlFor="confirm-password">{t('security.password.confirm')}</Label>
             <PasswordInput id="confirm-password" autoComplete="new-password" {...register('confirmPassword')} />
-            {errors.confirmPassword && <p className="text-xs text-red-500" role="alert">{errors.confirmPassword.message}</p>}
+            {errors.confirmPassword && <p className="text-xs text-destructive-600" role="alert">{errors.confirmPassword.message}</p>}
           </div>
           <FieldHint>{t('security.password.rules')}</FieldHint>
           <div className="flex justify-end">

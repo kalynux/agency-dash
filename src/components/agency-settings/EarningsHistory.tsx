@@ -36,9 +36,9 @@ const PAGE_LIMIT = 10;
  * from reaching the agency; a write-off is Wi-Mall forgiving a debt.
  */
 const KIND_VIEW = {
-  refund_clawback: { sign: '−', className: 'text-red-600' },
+  refund_clawback: { sign: '−', className: 'text-destructive-600' },
   clawback_recovery: { sign: '−', className: 'text-muted-foreground' },
-  write_off: { sign: '', className: 'text-green-600' },
+  write_off: { sign: '', className: 'text-success-700' },
 } as const satisfies Record<EarningsAdjustmentKind, { sign: string; className: string }>;
 
 const KIND_LABEL = {
@@ -219,7 +219,7 @@ function AdjustmentRow({ row, explanation }: { row: EarningsAdjustment; explanat
       </div>
       <p className="text-sm">{explanation}</p>
       {debt > 0 && (
-        <p className="text-xs text-orange-600">
+        <p className="text-xs text-alert-700">
           <span className="font-medium">
             {t('earnings.adjustments.owed', { amount: formatCurrency(debt, row.currency) })}
           </span>
@@ -286,7 +286,7 @@ function ClaimRow({ claim, explanation }: { claim: AgencyDamageClaim; explanatio
         </div>
         {/* `amount` excludes the investigation fee, so the total is their sum. */}
         <div className="text-end">
-          <p className="whitespace-nowrap font-medium text-red-600">
+          <p className="whitespace-nowrap font-medium text-destructive-600">
             −{money(claim.amount + claim.investigationFee)}
           </p>
           <p className="whitespace-nowrap text-xs text-muted-foreground">

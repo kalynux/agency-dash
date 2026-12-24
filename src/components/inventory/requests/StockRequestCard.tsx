@@ -101,7 +101,7 @@ export function RequestWhoseWhere({ request, className }: { request: StockReques
           )}
         </span>
       ) : request.stockLevelId ? (
-        <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
+        <span className="flex items-center gap-1 text-warning-700 dark:text-warning-400">
           <MapPinOff className="h-3 w-3 flex-shrink-0" />
           {t('table.unassignedLocation')}
         </span>
@@ -113,8 +113,8 @@ export function RequestWhoseWhere({ request, className }: { request: StockReques
 }
 
 const STATUS_TONE: Record<StockRequestStatus, string> = {
-  pending: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400',
-  approved: 'border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-950 dark:text-green-400',
+  pending: 'border-warning-200 bg-warning-50 text-warning-700 dark:border-warning-800 dark:bg-warning-950 dark:text-warning-400',
+  approved: 'border-success-200 bg-success-50 text-success-700 dark:border-success-800 dark:bg-success-950 dark:text-success-400',
   rejected: 'border-destructive/30 bg-destructive/5 text-destructive',
   withdrawn: 'border-muted-foreground/30 bg-muted text-muted-foreground',
 };
@@ -167,7 +167,7 @@ export function DriftNotice({ request, compact }: { request: StockRequest; compa
 
   if (compact) {
     return (
-      <p className="mt-2 flex max-w-full items-center gap-1.5 text-xs text-amber-700 dark:text-amber-400">
+      <p className="mt-2 flex max-w-full items-center gap-1.5 text-xs text-warning-700 dark:text-warning-400">
         <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0" />
         <span className="truncate">{t('requests.driftShort', { current })}</span>
       </p>
@@ -175,7 +175,7 @@ export function DriftNotice({ request, compact }: { request: StockRequest; compa
   }
 
   return (
-    <p className="mt-2 flex items-start gap-1.5 rounded-md border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-200">
+    <p className="mt-2 flex items-start gap-1.5 rounded-md border border-warning-200 bg-warning-50 p-2 text-xs text-warning-900 dark:border-warning-900 dark:bg-warning-950/50 dark:text-warning-200">
       <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />
       <span>
         {t('requests.drift', {
@@ -224,7 +224,7 @@ export function StockRequestCard({
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50',
         // The rows that need an answer carry a tint, so "is any of this mine?"
         // is answered by scrolling rather than by reading every badge.
-        awaiting && 'bg-amber-500/[0.06]',
+        awaiting && 'bg-warning-500/[0.06]',
       )}
     >
       {/* The product, with the direction riding on its corner: out of us, or
@@ -236,7 +236,7 @@ export function StockRequestCard({
           className={cn(
             'absolute -bottom-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-background',
             awaiting
-              ? 'bg-amber-500 text-white'
+              ? 'bg-warning-500 text-white'
               : 'bg-muted text-muted-foreground',
           )}
         >
@@ -257,7 +257,7 @@ export function StockRequestCard({
           />
           <StockRequestStatusBadge status={request.status} />
           {awaiting && (
-            <Badge className="flex-shrink-0 bg-amber-500 text-white hover:bg-amber-500">
+            <Badge className="flex-shrink-0 bg-warning-500 text-white hover:bg-warning-500">
               {t('requests.awaitingYou')}
             </Badge>
           )}

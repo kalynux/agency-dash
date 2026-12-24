@@ -62,7 +62,7 @@ export function BulkSelectionBar({ count, max, onClear, onAssign }: BulkSelectio
           <span
             className={cn(
               'inline-flex h-6 min-w-6 flex-shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums',
-              atLimit ? 'bg-amber-500 text-black' : 'bg-background text-foreground',
+              atLimit ? 'bg-warning-500 text-black' : 'bg-background text-foreground',
             )}
           >
             {count}

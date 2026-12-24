@@ -48,7 +48,7 @@ export function storagePercent(usedBytes: number, limitBytes: number | null): nu
  */
 export function storageBarColor(percent: number): string {
   if (percent >= 90) return 'bg-destructive';
-  if (percent >= 80) return 'bg-amber-500';
+  if (percent >= 80) return 'bg-warning-500';
   return 'bg-primary';
 }
 

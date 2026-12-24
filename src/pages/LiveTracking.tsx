@@ -50,12 +50,12 @@ const STATUS_META: Record<
   },
   connecting: {
     labelKey: 'connection.connecting',
-    className: 'text-amber-600',
+    className: 'text-warning-700',
     icon: Radio,
   },
   open: {
     labelKey: 'connection.open',
-    className: 'text-green-600',
+    className: 'text-success-700',
     icon: Wifi,
   },
   closed: {
@@ -96,8 +96,13 @@ const TRAIL_LIMIT = 500;
  * error banner pushing the stage down makes the page scroll, which is the
  * graceful outcome.
  */
+//
+// The phone figure also pays for the ＋ button that rises ~12px above the tab
+// bar and for the home-indicator inset. At `15rem` with neither, the roster
+// trigger — the only way to the agent list on a phone — opened half under the
+// tab bar with the ＋ over its label (390×844, no inset at all).
 const STAGE_HEIGHT =
-  'h-[calc(100dvh-15rem)] min-h-[300px] lg:h-[calc(100dvh-13rem)] lg:min-h-[520px] lg:max-h-[900px]';
+  'h-[calc(100dvh_-_17.5rem_-_env(safe-area-inset-bottom,0px))] min-h-[300px] md:h-[calc(100dvh-15rem)] lg:h-[calc(100dvh-13rem)] lg:min-h-[520px] lg:max-h-[900px]';
 
 export function LiveTracking() {
   const { t } = useTranslation(['tracking', 'common']);
@@ -402,8 +407,8 @@ export function LiveTracking() {
       )}
 
       {socket.status === 'error' && (
-        <Card className="border-amber-200 bg-amber-50/60">
-          <CardContent className="flex items-center justify-between gap-3 p-3 text-xs text-amber-800">
+        <Card className="border-warning-200 bg-warning-50/60 dark:border-warning-500/30 dark:bg-warning-500/10">
+          <CardContent className="flex items-center justify-between gap-3 p-3 text-xs text-warning-800 dark:text-warning-200">
             <span>{t('connection.errorBanner')}</span>
             <Button variant="outline" size="sm" onClick={socket.reconnect}>
               {t('common:actions.retry')}
@@ -413,8 +418,8 @@ export function LiveTracking() {
       )}
 
       {board.data?.meta.truncated && (
-        <Card className="border-amber-200 bg-amber-50/60">
-          <CardContent className="p-3 text-xs text-amber-800">{t('board.truncated')}</CardContent>
+        <Card className="border-warning-200 bg-warning-50/60 dark:border-warning-500/30 dark:bg-warning-500/10">
+          <CardContent className="p-3 text-xs text-warning-800 dark:text-warning-200">{t('board.truncated')}</CardContent>
         </Card>
       )}
 
@@ -538,7 +543,7 @@ export function LiveTracking() {
                             </span>
                           )}
                           {!shipment.mappable && (
-                            <span className="text-amber-600 dark:text-amber-500">
+                            <span className="text-warning-700 dark:text-warning-500">
                               {t('shipment.notMappable')}
                             </span>
                           )}

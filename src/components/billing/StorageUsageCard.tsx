@@ -106,8 +106,8 @@ export function StorageUsageCard({ storage, onViewPlans }: StorageUsageCardProps
 
         {/* Near/over-full nudge */}
         {nearFull && (
-          <div className="flex flex-col gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-amber-700 dark:text-amber-500">
+          <div className="flex flex-col gap-2 rounded-lg border border-warning-500/30 bg-warning-500/5 p-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-warning-700 dark:text-warning-500">
               {pct >= 100 ? t('storage.full') : t('storage.nearFull', { percent: pct })}
             </p>
             <div className="flex shrink-0 gap-2">

@@ -363,7 +363,7 @@ export function CreateTicketSheet({ open, onOpenChange, onCreated }: CreateTicke
               label={t('create.addAttachment')}
             />
             {attachments.length > 0 && (
-              <p className="flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400">
+              <p className="flex items-start gap-1.5 text-xs text-warning-700 dark:text-warning-400">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 {t('create.attachmentsHint')}
               </p>

@@ -108,19 +108,19 @@ export function SuspensionPanel({
       </h3>
 
       {suspended ? (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950/40">
-          <p className="flex items-center gap-1.5 text-sm font-medium text-amber-700 dark:text-amber-400">
+        <div className="rounded-lg border border-warning-200 bg-warning-50 p-3 dark:border-warning-900 dark:bg-warning-950/40">
+          <p className="flex items-center gap-1.5 text-sm font-medium text-warning-700 dark:text-warning-400">
             <Ban className="h-3.5 w-3.5 flex-shrink-0" />
             {t('suspension.suspended')}
           </p>
 
           {detail.suspension ? (
             <>
-              <p className="mt-1 text-xs text-amber-700/90 dark:text-amber-400/90">
+              <p className="mt-1 text-xs text-warning-700/90 dark:text-warning-400/90">
                 {t('suspension.byYou', { when: formatDateTime(detail.suspension.suspendedAt) })}
               </p>
               {detail.suspension.note && (
-                <p className="mt-1.5 rounded border border-amber-200/70 bg-white/50 p-2 text-xs italic text-amber-900 dark:border-amber-900/70 dark:bg-black/20 dark:text-amber-200">
+                <p className="mt-1.5 rounded border border-warning-200/70 bg-white/50 p-2 text-xs italic text-warning-900 dark:border-warning-900/70 dark:bg-black/20 dark:text-warning-200">
                   {detail.suspension.note}
                 </p>
               )}
@@ -128,7 +128,7 @@ export function SuspensionPanel({
           ) : (
             // Suspended by the platform, not by us — our unsuspend would 422, so
             // the button is absent rather than present-and-failing.
-            <p className="mt-1 text-xs text-amber-700/90 dark:text-amber-400/90">
+            <p className="mt-1 text-xs text-warning-700/90 dark:text-warning-400/90">
               {t('suspension.bySystem')}
             </p>
           )}
@@ -160,7 +160,7 @@ export function SuspensionPanel({
         <div className="rounded-lg border px-3 py-2">
           <div className="flex items-center justify-between gap-3">
             <p className="flex min-w-0 items-center gap-1.5 text-sm">
-              <span className="h-2 w-2 flex-shrink-0 rounded-full bg-emerald-500" aria-hidden />
+              <span className="h-2 w-2 flex-shrink-0 rounded-full bg-success-500" aria-hidden />
               {t('suspension.onSale')}
               <InfoHint title={t('suspension.title')}>{t('suspension.suspendHint')}</InfoHint>
             </p>

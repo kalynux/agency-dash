@@ -27,7 +27,7 @@ export function AddressRegionRepair({ refusal, actionLabel, pending, onApply }: 
   return (
     <div
       role="alert"
-      className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
+      className="space-y-2 rounded-lg border border-warning-200 bg-warning-50 p-3 text-warning-900 dark:border-warning-900 dark:bg-warning-950/40 dark:text-warning-200"
     >
       <p className="flex items-start gap-2 text-sm font-medium">
         <MapPinOff className="mt-0.5 h-4 w-4 shrink-0" />

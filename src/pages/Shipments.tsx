@@ -110,8 +110,8 @@ function PressableCard({
       }}
       data-selected={selected || undefined}
       className={cn(
-        'relative cursor-pointer select-none p-4 transition-colors [-webkit-touch-callout:none]',
-        selected ? 'bg-primary/[0.06] active:bg-primary/10' : 'active:bg-muted/60',
+        'relative cursor-pointer select-none p-4 transition-colors [-webkit-touch-callout:none] md:px-6',
+        selected ? 'bg-primary/[0.06] active:bg-primary/10' : 'active:bg-muted/60 md:hover:bg-muted/40',
         // A start-edge accent so a selected card reads at a glance, not only by its checkbox.
         selected && 'before:absolute before:inset-y-0 before:start-0 before:w-[3px] before:bg-primary',
       )}
@@ -426,12 +426,16 @@ export function Shipments() {
             </div>
           ) : (
             <>
-              {/* Desktop / tablet: table */}
-              <div className="hidden md:block overflow-x-auto">
+              {/* Desktop: table, from `xl`. Below that the content column is
+                  ~700px (the sidebar only collapses to its rail under 1024px),
+                  and eight columns there either clip or scroll sideways — the
+                  first casualty was Status, the one column dispatch reads. The
+                  card list below serves phones, tablets and small laptops. */}
+              <div className="hidden xl:block overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b bg-muted/50">
-                      <th className="w-10 ps-4 pe-0 py-4">
+                    <tr className="border-b bg-muted/50 text-start text-sm font-medium [&>th]:px-3 [&>th]:py-3.5 [&>th]:text-start">
+                      <th className="w-10 !ps-4 !pe-0">
                         {offerableOnPage.length > 0 && (
                           <Checkbox
                             checked={pageAllSelected ? true : pageSomeSelected ? 'indeterminate' : false}
@@ -442,47 +446,63 @@ export function Shipments() {
                           />
                         )}
                       </th>
-                      <th className="text-start p-4 text-sm font-medium">{t('table.shipment')}</th>
-                      <th className="text-start p-4 text-sm font-medium">{t('table.vendor')}</th>
-                      <th className="text-start p-4 text-sm font-medium">{t('table.customer')}</th>
-                      <th className="text-start p-4 text-sm font-medium">{t('table.money')}</th>
-                      <th className="text-start p-4 text-sm font-medium">{t('table.date')}</th>
-                      <th className="text-start p-4 text-sm font-medium">{t('table.status')}</th>
-                      <th className="text-start p-4 text-sm font-medium">{t('table.agent')}</th>
-                      <th className="w-12 p-4"></th>
+                      <th>{t('table.shipment')}</th>
+                      <th>{t('table.status')}</th>
+                      <th>{t('table.vendor')}</th>
+                      <th>{t('table.customer')}</th>
+                      <th>{t('table.money')}</th>
+                      <th className="w-12"></th>
                     </tr>
                   </thead>
                   <tbody>
                     {shipments.map((shipment) => (
                       <tr
                         key={shipment.id}
-                        className="border-b hover:bg-muted/50 transition-colors cursor-pointer"
+                        className="border-b align-top hover:bg-muted/50 transition-colors cursor-pointer [&>td]:px-3 [&>td]:py-3.5"
                         onClick={() => openDetail(shipment.id)}
                       >
-                        <td className="w-10 ps-4 pe-0 py-4" onClick={(e) => e.stopPropagation()}>
+                        <td className="w-10 !ps-4 !pe-0" onClick={(e) => e.stopPropagation()}>
                           {renderSelect(shipment)}
                         </td>
-                        <td className="p-4">
-                          <div className="font-medium">{shipment.orderNumber}</div>
-                          <div className="text-sm text-muted-foreground">
+                        <td>
+                          <div className="font-medium whitespace-nowrap">{shipment.orderNumber}</div>
+                          {/* Items and date share a line: the date had a column
+                              of its own, where it wrapped onto three. */}
+                          <div className="text-sm text-muted-foreground whitespace-nowrap">
                             {t('table.itemCount', { count: shipment.itemCount })}
+                            <span aria-hidden> · </span>
+                            <span title={t('table.date')}>{formatDate(shipment.createdAt)}</span>
                           </div>
                           {routeLabel(shipment) && (
-                            <div className="mt-0.5 max-w-[16rem] truncate text-xs text-muted-foreground" title={routeLabel(shipment) ?? undefined}>
+                            <div className="mt-0.5 max-w-[15rem] truncate text-xs text-muted-foreground" title={routeLabel(shipment) ?? undefined}>
                               {routeLabel(shipment)}
                             </div>
                           )}
+                        </td>
+                        {/* Status second, right after what it is about — never
+                            the column that falls off the edge — with who has
+                            the parcel beneath it: "In transit · Brice" is one
+                            fact, and as a column of its own it was the one
+                            pushed off the right edge at 1280. */}
+                        <td>
+                          <div className="flex flex-col items-start gap-1.5">
+                            <div className="flex flex-col items-start gap-1 whitespace-nowrap">
+                              <ShipmentStatusBadge status={shipment.status} />
+                              <DeliveryFeePendingChip pending={shipment.deliveryFeeProposalPending} />
+                            </div>
+                            <div className="max-w-[10rem] truncate">{renderAgentLink(shipment)}</div>
+                          </div>
                         </td>
                         {/* The vendor's store, on every shipment — including one
                             collected from our own magazin: who supplied the goods
                             doesn't depend on where we pick them up. The phone is
                             the one thing dispatch calls when a pickup goes wrong,
                             so it dials straight from the row. */}
-                        <td className="p-4">
+                        <td>
                           <div className="flex items-start gap-2">
                             <Store className="mt-0.5 w-3.5 h-3.5 flex-shrink-0 text-muted-foreground" />
                             <div className="min-w-0">
-                              <div className="flex max-w-[12rem] items-center gap-1 text-sm font-medium">
+                              <div className="flex max-w-[11rem] items-center gap-1 text-sm font-medium">
                                 <span className="truncate" title={shipment.vendor.businessName}>
                                   {shipment.vendor.businessName}
                                 </span>
@@ -500,36 +520,30 @@ export function Shipments() {
                             </div>
                           </div>
                         </td>
-                        <td className="p-4">
+                        <td>
                           <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-semibold text-primary flex-shrink-0">
+                            {/* The initials disc is the first thing to go when
+                                the column is tight — the name carries it. */}
+                            <div className="hidden w-8 h-8 rounded-full bg-primary/10 items-center justify-center text-xs font-semibold text-primary flex-shrink-0 2xl:flex">
                               {initials(shipment.customer.name)}
                             </div>
-                            <div className="min-w-0">
-                              <div className="truncate font-medium" title={shipment.customer.name}>{shipment.customer.name}</div>
-                              <div className="truncate text-sm text-muted-foreground" title={shipment.customer.phone}>{shipment.customer.phone}</div>
+                            <div className="min-w-0 max-w-[11rem]">
+                              <div className="truncate text-sm font-medium" title={shipment.customer.name}>{shipment.customer.name}</div>
+                              <div className="truncate text-xs text-muted-foreground" title={shipment.customer.phone}>{shipment.customer.phone}</div>
                             </div>
                           </div>
                         </td>
                         {/* Cash at the door + what the run pays us. Both are on
                             the row (not just the detail) because dispatch decides
                             what to send out, and to whom, off this list. */}
-                        <td className="p-4">
+                        <td>
                           <ShipmentMoneyCell shipment={shipment} />
                         </td>
-                        <td className="p-4 text-sm">{formatDate(shipment.createdAt)}</td>
-                        <td className="p-4">
-                          <div className="flex flex-col items-start gap-1">
-                            <ShipmentStatusBadge status={shipment.status} />
-                            <DeliveryFeePendingChip pending={shipment.deliveryFeeProposalPending} />
-                          </div>
-                        </td>
-                        <td className="p-4">{renderAgentLink(shipment)}</td>
                         {/* stopPropagation: the row-actions menu + reject dialog render in
                             portals but are React descendants of this <tr>, so their clicks
                             (including the dialog overlay/close) bubble back to the row's
                             onClick through the React tree and would otherwise open the detail. */}
-                        <td className="p-4 text-end" onClick={(e) => e.stopPropagation()}>
+                        <td className="text-end" onClick={(e) => e.stopPropagation()}>
                           <ShipmentRowActions
                             shipment={shipment}
                             onView={() => openDetail(shipment.id)}
@@ -547,7 +561,7 @@ export function Shipments() {
                   toggles an offerable card instead of opening it (the list is
                   in selection mode, as in any phone list). A card that can't be
                   offered still opens on tap. */}
-              <div className="md:hidden divide-y">
+              <div className="xl:hidden divide-y md:-mt-2">
                 {shipments.map((shipment) => (
                   <PressableCard
                     key={shipment.id}
@@ -563,18 +577,23 @@ export function Shipments() {
                         : openDetail(shipment.id)
                     }
                   >
+                    {/* A leading gutter for the checkbox whenever any row on the
+                        page can be offered — so every order number starts on
+                        the same line, whether or not its own row is selectable. */}
+                    <div className="flex gap-3">
+                    {offerableOnPage.length > 0 && (
+                      <span
+                        className="flex w-4 flex-shrink-0 pt-0.5"
+                        onClick={(e) => e.stopPropagation()}
+                        onPointerDown={(e) => e.stopPropagation()}
+                      >
+                        {renderSelect(shipment)}
+                      </span>
+                    )}
+                    <div className="min-w-0 flex-1">
                     {/* Order # → status → actions */}
                     <div className="flex items-center gap-2">
                       <div className="flex min-w-0 flex-1 items-center gap-2">
-                        {isBulkOfferable(shipment) && (
-                          <span
-                            className="flex flex-shrink-0"
-                            onClick={(e) => e.stopPropagation()}
-                            onPointerDown={(e) => e.stopPropagation()}
-                          >
-                            {renderSelect(shipment)}
-                          </span>
-                        )}
                         <span className="min-w-0 truncate font-medium">{shipment.orderNumber}</span>
                         <span className="flex-shrink-0 text-muted-foreground">·</span>
                         <ShipmentStatusBadge status={shipment.status} className="flex-shrink-0" />
@@ -631,6 +650,8 @@ export function Shipments() {
                       shipment={shipment}
                       className="mt-2 flex-row flex-wrap items-center"
                     />
+                    </div>
+                    </div>
                   </PressableCard>
                 ))}
               </div>

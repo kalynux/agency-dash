@@ -147,7 +147,7 @@ export function BulkAssignDialog({
   const capacityBanner = capacity && (
     <div
       role="alert"
-      className="rounded-lg border border-amber-200 bg-amber-50 p-3 space-y-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
+      className="rounded-lg border border-warning-200 bg-warning-50 p-3 space-y-2 text-sm text-warning-900 dark:border-warning-900 dark:bg-warning-950/40 dark:text-warning-200"
     >
       <p className="flex items-start gap-2">
         <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
@@ -328,7 +328,7 @@ function ResultsView({
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-medium">{order}</span>
                   {item.autoAccepted ? (
-                    <Badge variant="outline" className="gap-1 text-emerald-600 border-emerald-200">
+                    <Badge variant="outline" className="gap-1 text-success-700 border-success-200">
                       <UserCheck className="w-3 h-3" /> {t('bulkAssign.rowAutoAccepted')}
                     </Badge>
                   ) : (
@@ -373,7 +373,7 @@ function ResultsView({
       {forceableCount > 0 && (
         <div
           role="alert"
-          className="rounded-lg border border-amber-200 bg-amber-50 p-3 space-y-2 text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
+          className="rounded-lg border border-warning-200 bg-warning-50 p-3 space-y-2 text-warning-900 dark:border-warning-900 dark:bg-warning-950/40 dark:text-warning-200"
         >
           <p className="flex items-start gap-2 text-sm font-medium">
             <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />

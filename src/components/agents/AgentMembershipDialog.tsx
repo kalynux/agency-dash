@@ -1149,7 +1149,7 @@ function MembershipBody({
                 <p className="flex flex-wrap items-center gap-1.5 text-sm">
                   {eligibility.eligible ? (
                     <>
-                      <CheckCircle2 className="h-4 w-4 text-green-500" />{' '}
+                      <CheckCircle2 className="h-4 w-4 text-success-600" />{' '}
                       {t('membership.eligibility.eligible')}
                     </>
                   ) : (
@@ -1169,7 +1169,7 @@ function MembershipBody({
                   {eligibility.rules.map((rule) => (
                     <div key={rule.rule} className="flex items-center gap-1.5 text-xs">
                       {rule.passed ? (
-                        <CheckCircle2 className="h-3 w-3 flex-shrink-0 text-green-500" />
+                        <CheckCircle2 className="h-3 w-3 flex-shrink-0 text-success-600" />
                       ) : (
                         <XCircle className="h-3 w-3 flex-shrink-0 text-destructive" />
                       )}
@@ -1285,7 +1285,7 @@ function MembershipBody({
                     <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
                       {t('membership.settlements.outstanding')}
                     </p>
-                    <p className={`mt-1 text-lg font-semibold tabular-nums ${settlements.cod.outstandingBalance > 0 ? 'text-amber-600' : ''}`}>
+                    <p className={`mt-1 text-lg font-semibold tabular-nums ${settlements.cod.outstandingBalance > 0 ? 'text-warning-700' : ''}`}>
                       {formatNumber(settlements.cod.outstandingBalance)}
                     </p>
                   </div>
@@ -1416,13 +1416,13 @@ function MembershipBody({
                     <span
                       className={cn(
                         'absolute inline-flex h-full w-full rounded-full opacity-60',
-                        termsError ? 'bg-destructive' : 'animate-ping bg-amber-500',
+                        termsError ? 'bg-destructive' : 'animate-ping bg-warning-500',
                       )}
                     />
                     <span
                       className={cn(
                         'relative inline-flex h-2 w-2 rounded-full',
-                        termsError ? 'bg-destructive' : 'bg-amber-500',
+                        termsError ? 'bg-destructive' : 'bg-warning-500',
                       )}
                     />
                   </span>

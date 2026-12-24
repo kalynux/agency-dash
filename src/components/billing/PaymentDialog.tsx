@@ -842,7 +842,7 @@ export function PaymentDialog({
 
                   {/* Card payments are charged in USD — make that explicit up front. */}
                   <div className="flex gap-2 rounded-xl border border-info-500/30 bg-info-500/5 p-3 text-xs text-muted-foreground">
-                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-info-600" />
+                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-info-700" />
                     <span>
                       <Trans
                         ns="billing"
@@ -948,7 +948,7 @@ export function PaymentDialog({
               </div>
 
               <div className="flex gap-2 rounded-xl border border-info-500/30 bg-info-500/5 p-3 text-xs text-muted-foreground">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-info-600" />
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-info-700" />
                 <span>{t('checkout.usdNoticeShort')}</span>
               </div>
 

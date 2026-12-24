@@ -63,17 +63,17 @@ const EVENT_ICON: Record<string, ComponentType<{ className?: string }>> = {
 
 /** Tone per event type. Only the two outcomes that matter get colour. */
 const EVENT_TONE: Record<string, string> = {
-  invite_accepted: 'text-emerald-600 dark:text-emerald-400',
-  approved: 'text-emerald-600 dark:text-emerald-400',
-  reinstated: 'text-emerald-600 dark:text-emerald-400',
-  transferred_in: 'text-emerald-600 dark:text-emerald-400',
+  invite_accepted: 'text-success-700 dark:text-success-400',
+  approved: 'text-success-700 dark:text-success-400',
+  reinstated: 'text-success-700 dark:text-success-400',
+  transferred_in: 'text-success-700 dark:text-success-400',
   invite_declined: 'text-destructive',
   invite_revoked: 'text-destructive',
   request_declined: 'text-destructive',
   withdrawn: 'text-destructive',
   removed: 'text-destructive',
   suspended: 'text-destructive',
-  paused: 'text-amber-600 dark:text-amber-400',
+  paused: 'text-warning-700 dark:text-warning-400',
 };
 
 export interface MembershipEventItemProps {

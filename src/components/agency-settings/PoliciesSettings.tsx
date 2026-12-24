@@ -308,7 +308,7 @@ export function PoliciesSettings() {
         states the same rule, so one here would print it twice. */}
     <Card className={sectionSurfaceClass}>
       <CardContent className="space-y-6 md:space-y-8 max-md:px-0">
-        {apiError && <div role="alert" className="p-3 text-sm bg-red-50 text-red-600 rounded-lg border border-red-200">{apiError}</div>}
+        {apiError && <div role="alert" className="p-3 text-sm bg-destructive-50 text-destructive-600 rounded-lg border border-destructive-200 dark:bg-destructive-500/15 dark:text-destructive-400 dark:border-destructive-500/30">{apiError}</div>}
 
         <form onSubmit={submit} className="space-y-6 md:space-y-8" noValidate>
           <Section
@@ -332,7 +332,7 @@ export function PoliciesSettings() {
                       {t('policies.pricing.monthlyStorageFee')}
                     </FieldLabel>
                     <MoneyInput {...register('pricing.storage_based.monthly_storage_fee_per_sku')} />
-                    {pe?.storage_based?.monthly_storage_fee_per_sku && <p className="text-xs text-red-500">{pe.storage_based.monthly_storage_fee_per_sku.message}</p>}
+                    {pe?.storage_based?.monthly_storage_fee_per_sku && <p className="text-xs text-destructive-600">{pe.storage_based.monthly_storage_fee_per_sku.message}</p>}
                   </div>
                   <div className="space-y-1.5">
                     <FieldLabel name="pricing.storage_based.pick_pack_fee_per_order">
@@ -390,7 +390,7 @@ export function PoliciesSettings() {
                 </div>
               )}
               {(pe as { storage_based?: { enabled?: { message?: string } } } | undefined)?.storage_based?.enabled && (
-                <p className="text-xs text-red-500">{(pe as { storage_based?: { enabled?: { message?: string } } }).storage_based?.enabled?.message}</p>
+                <p className="text-xs text-destructive-600">{(pe as { storage_based?: { enabled?: { message?: string } } }).storage_based?.enabled?.message}</p>
               )}
             </div>
 
@@ -467,7 +467,7 @@ export function PoliciesSettings() {
                   placeholder={t('policies.pricing.maxFeePerShipmentPlaceholder')}
                   {...register('pricing.max_fee_per_shipment')}
                 />
-                {pe?.max_fee_per_shipment && <p className="text-xs text-red-500">{pe.max_fee_per_shipment.message}</p>}
+                {pe?.max_fee_per_shipment && <p className="text-xs text-destructive-600">{pe.max_fee_per_shipment.message}</p>}
               </div>
               <div className="flex items-center justify-between gap-3">
                 <ToggleLabel name="pricing.accepts_cash_delivery_fee">
@@ -550,7 +550,7 @@ export function PoliciesSettings() {
               <div className="space-y-1.5">
                 <FieldLabel name="cod.max_order_amount">{t('policies.cod.maxAmount')}</FieldLabel>
                 <MoneyInput placeholder={t('policies.cod.maxAmountPlaceholder')} {...register('cod.max_order_amount')} />
-                {errors.cod?.max_order_amount && <p className="text-xs text-red-500">{errors.cod.max_order_amount.message}</p>}
+                {errors.cod?.max_order_amount && <p className="text-xs text-destructive-600">{errors.cod.max_order_amount.message}</p>}
               </div>
             )}
           </Section>
@@ -572,7 +572,7 @@ export function PoliciesSettings() {
                   ]}
                 />
               )} />
-              {re?.payer && <p className="text-xs text-red-500">{re.payer.message}</p>}
+              {re?.payer && <p className="text-xs text-destructive-600">{re.payer.message}</p>}
               {/* Visible at every width, not behind the ⓘ: since 2026-10-22 this
                   choice moves real money (an agency that pays returns is held
                   3 days), and the label gives no hint of it. */}
@@ -621,7 +621,7 @@ export function PoliciesSettings() {
               <FieldLabel name="damage.notes">{t('policies.damage.notes')}</FieldLabel>
               <Textarea rows={2} placeholder={t('policies.damage.notesPlaceholder')} {...register('damage.notes')} />
             </div>
-            {de?.claim_deadline_days && <p className="text-xs text-red-500">{de.claim_deadline_days.message}</p>}
+            {de?.claim_deadline_days && <p className="text-xs text-destructive-600">{de.claim_deadline_days.message}</p>}
           </Section>
 
           <Separator />

@@ -615,7 +615,7 @@ export function ContactChangeCard() {
       {deliveryFailures > 0 && (
         <div
           role="alert"
-          className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
+          className="space-y-2 rounded-lg border border-warning-200 bg-warning-50 p-3 text-xs text-warning-900 dark:border-warning-900 dark:bg-warning-950/40 dark:text-warning-200"
         >
           <p className="flex items-start gap-1.5">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />

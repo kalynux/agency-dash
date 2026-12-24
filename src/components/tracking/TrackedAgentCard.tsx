@@ -152,7 +152,7 @@ function ShipmentRow({
         )}
 
         {!shipment.mappable && (
-          <span className="mt-0.5 block text-[10px] leading-4 text-amber-600 dark:text-amber-500">
+          <span className="mt-0.5 block text-[10px] leading-4 text-warning-700 dark:text-warning-500">
             {t('shipment.notMappable')}
           </span>
         )}
@@ -293,13 +293,13 @@ export function TrackedAgentCard({
               className={cn(
                 'h-2 w-2 shrink-0 rounded-full',
                 fix
-                  ? 'animate-pulse bg-green-500'
+                  ? 'animate-pulse bg-success-500'
                   : // Grey means "this is over". An inconclusive revocation is
                     // not over — it stays amber, alongside every other agent we
                     // are simply not hearing from.
                     isEnded
                     ? 'bg-muted-foreground/50'
-                    : 'bg-amber-400',
+                    : 'bg-warning-400',
               )}
               title={signalLabel}
               aria-label={signalLabel}
@@ -353,7 +353,7 @@ export function TrackedAgentCard({
                 // for each other at a glance.
                 className={cn(
                   notes.length > 1 && 'w-full',
-                  note.actionable && 'text-amber-600 dark:text-amber-500',
+                  note.actionable && 'text-warning-700 dark:text-warning-500',
                 )}
               >
                 {note.text}

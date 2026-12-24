@@ -102,9 +102,12 @@ export function TransactionsTab({ refreshKey = 0 }: { refreshKey?: number }) {
 
   // No header of its own: the page above already states the title and the
   // description, and repeating them here read as the same block printed twice.
+  //
+  // The search bar sits above the card, as on every other listing: it pins
+  // under the app bar on a phone, and inside the card it left the card's own
+  // top rule and padding as an empty strip above it.
   return (
-    <Card className={cn(listSurfaceClass, 'gap-4 md:gap-6')}>
-      <CardContent className="space-y-4 px-4 py-4 md:px-6 md:py-0">
+    <>
         <SearchFilterBar
           value={search}
           onChange={setSearch}
@@ -121,6 +124,9 @@ export function TransactionsTab({ refreshKey = 0 }: { refreshKey?: number }) {
           </FilterSection>
         </SearchFilterBar>
 
+    <Card className={cn(listSurfaceClass, 'gap-4 md:gap-6')}>
+      {/* No top padding on a phone: the card's top rule is the first row's. */}
+      <CardContent className="space-y-4 px-4 pb-4 pt-0 md:px-6 md:py-0">
         {loading ? (
           <LedgerSkeleton />
         ) : error ? (
@@ -131,7 +137,7 @@ export function TransactionsTab({ refreshKey = 0 }: { refreshKey?: number }) {
             </button>
           </div>
         ) : visibleRows.length === 0 ? (
-          <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
+          <p className="rounded-lg md:border md:border-dashed p-6 text-center text-sm text-muted-foreground">
             {query ? t('transactions.emptyFiltered') : t('transactions.empty')}
           </p>
         ) : (
@@ -167,7 +173,7 @@ export function TransactionsTab({ refreshKey = 0 }: { refreshKey?: number }) {
                             </p>
                           )}
                           {isReversalTransaction(tx) && (
-                            <p className="mt-0.5 text-xs text-orange-600">
+                            <p className="mt-0.5 text-xs text-alert-700">
                               {t('transactions.reversalNote')}
                             </p>
                           )}
@@ -190,7 +196,7 @@ export function TransactionsTab({ refreshKey = 0 }: { refreshKey?: number }) {
             </div>
 
             {/* Mobile stacked rows — full-bleed, separated by a line */}
-            <ul className="-mx-4 divide-y border-y md:hidden">
+            <ul className="-mx-4 divide-y border-b md:hidden">
               {visibleRows.map((tx) => {
                 const amount = transactionAmount(tx);
                 const internal = isInternalTransaction(tx);
@@ -210,7 +216,7 @@ export function TransactionsTab({ refreshKey = 0 }: { refreshKey?: number }) {
                       </div>
                     </div>
                     {isReversalTransaction(tx) && (
-                      <p className="mt-2 text-xs text-orange-600">{t('transactions.reversalNote')}</p>
+                      <p className="mt-2 text-xs text-alert-700">{t('transactions.reversalNote')}</p>
                     )}
                     {internal && <p className="mt-2 text-xs">{t('transactions.internalNote')}</p>}
                   </li>
@@ -249,6 +255,7 @@ export function TransactionsTab({ refreshKey = 0 }: { refreshKey?: number }) {
         )}
       </CardContent>
     </Card>
+    </>
   );
 }
 

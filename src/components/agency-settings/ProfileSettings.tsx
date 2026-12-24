@@ -346,7 +346,7 @@ export function ProfileSettings() {
               <div className="relative">
                 <Input id="email" type="email" value={profile.email ?? ''} readOnly disabled />
                 {profile.emailVerified && (
-                  <CheckCircle2 className="absolute end-3 top-1/2 w-4 h-4 -translate-y-1/2 text-green-600" />
+                  <CheckCircle2 className="absolute end-3 top-1/2 w-4 h-4 -translate-y-1/2 text-success-700" />
                 )}
               </div>
               {emailUnverified ? (
@@ -370,7 +370,7 @@ export function ProfileSettings() {
                   placeholder={t('profile.identity.phonePlaceholder')}
                 />
                 {profile.phoneVerified && (
-                  <CheckCircle2 className="absolute end-3 top-1/2 w-4 h-4 -translate-y-1/2 text-green-600" />
+                  <CheckCircle2 className="absolute end-3 top-1/2 w-4 h-4 -translate-y-1/2 text-success-700" />
                 )}
               </div>
               {/* Until the WhatsApp OTP shipped, an agency could never reach
@@ -499,13 +499,13 @@ export function ProfileSettings() {
 //   const { t } = useTranslation(['account', 'common']);
 //   if (verified) {
 //     return (
-//       <Badge variant="outline" className="gap-1 border-green-200 text-green-600">
+//       <Badge variant="outline" className="gap-1 border-success-200 text-success-700">
 //         <CheckCircle2 className="w-3 h-3" /> {t('profile.kyc.verified')}
 //       </Badge>
 //     );
 //   }
 //   return (
-//     <Badge variant="outline" className="border-amber-200 text-amber-600">
+//     <Badge variant="outline" className="border-warning-200 text-warning-700">
 //       {t('profile.kyc.pending')}
 //     </Badge>
 //   );

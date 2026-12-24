@@ -12,7 +12,7 @@ export function DeliveryFeePendingChip({ pending, className }: { pending?: boole
       variant="outline"
       title={t('deliveryFee.pickupBlocked')}
       className={cn(
-        'gap-1 font-normal text-amber-800 border-amber-300 dark:text-amber-300 dark:border-amber-800',
+        'gap-1 font-normal text-warning-800 border-warning-300 dark:text-warning-300 dark:border-warning-800',
         className,
       )}
     >

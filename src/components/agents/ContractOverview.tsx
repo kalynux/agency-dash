@@ -205,7 +205,7 @@ export function ContractOverview({
           value={hasCod ? formatNumber(membership.codThreshold) : <Muted>{t('membership.cod.noCod')}</Muted>}
           sub={
             codDormant ? (
-              <span className="text-amber-600 dark:text-amber-400">{t('membership.cod.dormantUnverified')}</span>
+              <span className="text-warning-700 dark:text-warning-400">{t('membership.cod.dormantUnverified')}</span>
             ) : (
               `${t('membership.cod.held')}: ${formatNumber(cashHeld)}`
             )
@@ -255,7 +255,7 @@ export function ContractOverview({
             list drops such an agent from COD runs without saying why, so this
             is the one place that can. */}
         {(codDormant || (editable && !hasCod)) && (
-          <p className="mb-2 mt-1 rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
+          <p className="mb-2 mt-1 rounded-lg bg-warning-500/10 px-3 py-2 text-xs text-warning-700 dark:text-warning-400">
             {codDormant ? t('membership.cod.dormantUnverified') : t('membership.cod.zeroWarning')}
           </p>
         )}

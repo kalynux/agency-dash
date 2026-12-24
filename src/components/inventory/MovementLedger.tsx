@@ -160,7 +160,7 @@ export function MovementLedger({ stockLevelId }: { stockLevelId: string }) {
                       // checked, and it was right" — so it is neither green nor
                       // red, just stated.
                       delta > 0
-                        ? 'text-emerald-600 dark:text-emerald-400'
+                        ? 'text-success-700 dark:text-success-400'
                         : delta < 0
                           ? 'text-destructive'
                           : 'text-muted-foreground',

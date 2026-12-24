@@ -139,7 +139,7 @@ export function RegionPicker({
             <Badge
               key={raw}
               variant="outline"
-              className="gap-1 border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-400"
+              className="gap-1 border-warning-200 bg-warning-50 text-warning-700 dark:border-warning-800 dark:bg-warning-950 dark:text-warning-400"
             >
               {raw}
               {onRemoveUnknown && !disabled && (

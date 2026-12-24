@@ -62,9 +62,9 @@ const STATUSES: StorageInvoiceStatus[] = ['open', 'settled', 'void'];
 
 /** Status tint. `open` is not "overdue" — nothing chases these, on either side. */
 const STATUS_STYLE: Record<StorageInvoiceStatus, string> = {
-  open: 'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-400 dark:bg-amber-950 dark:border-amber-800',
+  open: 'text-warning-700 bg-warning-50 border-warning-200 dark:text-warning-400 dark:bg-warning-950 dark:border-warning-800',
   settled:
-    'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-400 dark:bg-emerald-950 dark:border-emerald-800',
+    'text-success-700 bg-success-50 border-success-200 dark:text-success-400 dark:bg-success-950 dark:border-success-800',
   void: 'text-muted-foreground bg-muted border-border',
 };
 
@@ -108,7 +108,7 @@ export function StorageStatementsTab() {
     <div className="space-y-4">
 
       {/* Stated once, at the top, before any number or button. */}
-      <div className="flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50 p-3 text-xs text-sky-900 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-200">
+      <div className="flex items-start gap-2 rounded-lg border border-info-200 bg-info-50 p-3 text-xs text-info-900 dark:border-info-900 dark:bg-info-950/40 dark:text-info-200">
         <Info className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />
         <p>{t('statements.recordNotice')}</p>
       </div>
