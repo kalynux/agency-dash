@@ -221,12 +221,15 @@ function PushDeliveryBridge() {
 // A team member whose roles do not cover a screen gets "no access" in place of
 // the page, whether they arrived by the sidebar (which already hides it), a
 // bookmark, a notification or a pasted link. The page would only collect 403s.
-// Optimistic until the team context is known, so an owner never sees a flash.
+// Until the team context is known it shows the route's loading state rather
+// than a page it might have to take back — only on a device's very first
+// session, since the store reuses the last answer it had (teamContext.store).
 
 function TeamRouteGate({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const { known, can } = useTeamContext();
-  if (known && !canOpen(pathname, can)) return <NoAccess className="py-24" />;
+  if (!known) return <RouteFallback />;
+  if (!canOpen(pathname, can)) return <NoAccess className="py-24" />;
   return <>{children}</>;
 }
 

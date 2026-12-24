@@ -8,6 +8,8 @@ import { Switch } from '@/components/ui/switch';
 import { ChoiceChips } from '@/components/ui/choice-chips';
 import { useAutoAssignSetting } from '@/hooks/useAutoAssignSetting';
 import { useUIStore } from '@/store';
+import { usePermissionGate, useTeamContext } from '@/store/teamContext.store';
+import { PERMISSION } from '@/types/workspace.types';
 import { cn } from '@/lib/utils';
 import type { Theme } from '@/lib/theme';
 
@@ -15,6 +17,12 @@ import type { Theme } from '@/lib/theme';
 export function PreferencesSettings() {
   const { t } = useTranslation('settings');
   const { theme, resolvedTheme, setTheme } = useUIStore();
+  // Team accounts: the two assignment switches read
+  // `GET /agency/assignment-settings` (`shipments.read`) and write it
+  // (`shipments.dispatch`). A member without the first never sees them — the
+  // request would only be refused — and without the second sees them read-only.
+  const assignment = usePermissionGate(PERMISSION.shipmentsRead);
+  const canChangeAssignment = useTeamContext().can(PERMISSION.shipmentsDispatch);
 
   const themeLabel = {
     light: t('preferences.themeLight'),
@@ -27,9 +35,16 @@ export function PreferencesSettings() {
   return (
     <Card className={sectionSurfaceClass}>
       <CardContent className="space-y-4 max-md:px-0">
-        <AutoAssignRow />
-        <AgentFeeProposalsRow />
-        <Separator />
+        {assignment === 'yes' && (
+          <>
+            <AutoAssignRow readOnly={!canChangeAssignment} />
+            <AgentFeeProposalsRow readOnly={!canChangeAssignment} />
+            {!canChangeAssignment && (
+              <p className="text-sm text-muted-foreground">{t('preferences.assignmentReadOnly')}</p>
+            )}
+            <Separator />
+          </>
+        )}
         {/* Three short answers → tap buttons under the label (as on the vendor
             dashboard), not a small native dropdown beside it. */}
         <div className="space-y-3">
@@ -72,7 +87,7 @@ export function PreferencesSettings() {
  * to this agency to the nearest eligible agent by itself — the agency's
  * counterpart of the vendor's "auto-redirect orders to agency".
  */
-function AutoAssignRow() {
+function AutoAssignRow({ readOnly }: { readOnly: boolean }) {
   const { t } = useTranslation(['settings', 'common']);
   const { enabled, loadError, saving, reload, setEnabled } = useAutoAssignSetting();
 
@@ -108,7 +123,7 @@ function AutoAssignRow() {
         id="auto-assign"
         className="mt-0.5"
         checked={enabled === true}
-        disabled={enabled === null || saving}
+        disabled={readOnly || enabled === null || saving}
         onCheckedChange={setEnabled}
       />
     </div>
@@ -122,7 +137,7 @@ function AutoAssignRow() {
  * since ADR-A12 (2026-10-14), answer one the vendor or the customer proposed.
  * Its PATCH carries only this key (the endpoint is partial since 2026-10-02).
  */
-function AgentFeeProposalsRow() {
+function AgentFeeProposalsRow({ readOnly }: { readOnly: boolean }) {
   const { t } = useTranslation(['settings', 'common']);
   const { agentsCanProposeDeliveryFee, savingAgentFee, setAgentsCanProposeDeliveryFee } =
     useAutoAssignSetting();
@@ -147,7 +162,7 @@ function AgentFeeProposalsRow() {
         id="agents-propose-fee"
         className="mt-0.5"
         checked={agentsCanProposeDeliveryFee === true}
-        disabled={agentsCanProposeDeliveryFee === null || savingAgentFee}
+        disabled={readOnly || agentsCanProposeDeliveryFee === null || savingAgentFee}
         onCheckedChange={setAgentsCanProposeDeliveryFee}
       />
     </div>

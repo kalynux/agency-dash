@@ -24,6 +24,7 @@
     "agentFeeProposalsOn": "Your agents can now propose and answer delivery fees.",
     "agentFeeProposalsOff": "Only you can propose and answer delivery fees now.",
     "retry": "Retry",
+    "assignmentReadOnly": "Only team members who can dispatch shipments can change these.",
     "theme": "Theme",
     "themeHint": "Choose your preferred theme",
     "themeFollowingDevice": "Following your device — currently {{theme}}",

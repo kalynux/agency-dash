@@ -2,16 +2,27 @@
 // (team accounts, api-doc/auth/workspaces.md). Drives navigation and buttons;
 // the server still refuses on every route, so this only ever hides things.
 //
-// ─── Owners must see no change ───────────────────────────────────────────────
+// ─── Nothing may flash ───────────────────────────────────────────────────────
 //
-// An owner gets `isOwner: true` and every permission, so `can()` is true for
-// them anyway. The two states this store adds on top are chosen for the same
-// outcome: while the context is loading, and when it cannot be read at all (a
-// server that predates team accounts answers 404), `can()` answers true. A
-// staff member may therefore glimpse a menu entry for a moment — harmless, the
-// route refuses — while an owner never sees anything flicker or disappear.
-// Screens that must not even ASK before knowing (the media library) wait on
-// `status === 'ready'` instead.
+// The menu a staff member sees must look final from its first frame: an entry
+// that appears and then vanishes reads as a glitch, and shows them screens they
+// cannot open. So:
+//
+//   - while the context is LOADING, `can()` answers false (and `isOwner` too):
+//     gated entries stay out until the answer is in, and the dashboard's route
+//     gate shows a spinner instead of a page it might then have to take back;
+//   - the last answer for the same person in the same workspace is kept on the
+//     device (`CACHE_KEY`) and used at once, so a reload or a cold start already
+//     knows — only the very first session on a device ever waits;
+//   - it is read ONCE per session, not per screen. (It used to be re-read on
+//     every menu click, because `useNavigate()` changes identity with the
+//     pathname and the loader depended on it — and each re-read reset the
+//     context to "unknown", which then meant "show everything".)
+//
+// When the context cannot be read at all (a server that predates team accounts
+// answers 404, a network blip with nothing cached), `can()` answers true: that
+// is an owner's view, exactly what every screen showed before team accounts.
+// The server still refuses on every route; all of this only ever hides things.
 //
 // ─── Another tab switched ────────────────────────────────────────────────────
 //
@@ -42,6 +53,39 @@ export const WORKSPACES_PATH = '/workspaces';
 /** Re-reading on every focus would be one request per alt-tab. */
 const FOCUS_RECHECK_MIN_MS = 15_000;
 
+/**
+ * The last context read, with the session identity it belongs to. One entry:
+ * another person or workspace on this device simply does not match it. Not a
+ * secret — it only decides what the menu hides; the server decides the rest.
+ */
+const CACHE_KEY = 'wi-agency:team-context';
+
+function readCachedContext(sessionKey: string): TeamContext | null {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { key?: unknown; context?: unknown };
+    const ctx = parsed.context as TeamContext | undefined;
+    return parsed.key === sessionKey &&
+      ctx &&
+      typeof ctx === 'object' &&
+      typeof ctx.isOwner === 'boolean' &&
+      Array.isArray(ctx.permissions)
+      ? ctx
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedContext(sessionKey: string, context: TeamContext) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ key: sessionKey, context }));
+  } catch {
+    // Storage full or blocked — next start simply waits for the request.
+  }
+}
+
 export interface TeamContextState {
   /** `loading` until the first answer for this session; `ready` after (even a failed one). */
   status: 'idle' | 'loading' | 'ready';
@@ -50,8 +94,9 @@ export interface TeamContextState {
   /** True unless the server said this is a staff session. */
   isOwner: boolean;
   /**
-   * Whether this session holds `permission`. Optimistic until known — see above.
-   * `OWNER_ONLY` asks whether this is the owner, `STAFF_ONLY` the opposite.
+   * Whether this session holds `permission`. False while loading, true when the
+   * server could not say — see above. `OWNER_ONLY` asks whether this is the
+   * owner, `STAFF_ONLY` the opposite (both false while loading).
    */
   can: (permission: string) => boolean;
   /**
@@ -68,9 +113,39 @@ const TeamContextCtx = createContext<TeamContextState | null>(null);
 
 export function TeamContextProvider({ children }: { children: ReactNode }) {
   const { session } = useOnboarding();
+
+  // ⚠ Through a ref, never a dependency: `useNavigate()` returns a new function
+  // on every pathname change, and a loader depending on it re-ran the session
+  // effect on every menu click — resetting the context to "unknown" each time.
   const navigate = useNavigate();
-  const [status, setStatus] = useState<TeamContextState['status']>('idle');
-  const [context, setContext] = useState<TeamContext | null>(null);
+  const navigateRef = useRef(navigate);
+  useEffect(() => {
+    navigateRef.current = navigate;
+  }, [navigate]);
+
+  // Keyed on the identity of the session, not the object: profile edits rebuild
+  // the session object without changing who or where we are.
+  const sessionKey = session ? `${session.user?._id ?? ''}:${session.role_entity?._id ?? ''}` : null;
+
+  /** The server's answer, and the session it is for. */
+  const [loaded, setLoaded] = useState<{ key: string; context: TeamContext | null } | null>(null);
+  /** What this device last knew for this session — usable on the first frame. */
+  const cached = useMemo(() => (sessionKey ? readCachedContext(sessionKey) : null), [sessionKey]);
+
+  // Derived during render, not set from an effect, so there is never a frame in
+  // which a new session reads as the previous one — or as "unknown".
+  let status: TeamContextState['status'];
+  let context: TeamContext | null;
+  if (!sessionKey) {
+    status = 'idle';
+    context = null;
+  } else if (loaded?.key === sessionKey) {
+    status = 'ready';
+    context = loaded.context;
+  } else {
+    status = cached ? 'ready' : 'loading';
+    context = cached;
+  }
 
   /** The workspace this tab started in — the reference for "another tab switched". */
   const startedIn = useRef<string | null>(null);
@@ -78,43 +153,35 @@ export function TeamContextProvider({ children }: { children: ReactNode }) {
   /** Bumped per session so a late answer for a previous one is dropped. */
   const generation = useRef(0);
 
-  // Keyed on the identity of the session, not the object: profile edits rebuild
-  // the session object without changing who or where we are.
-  const sessionKey = session ? `${session.user?._id ?? ''}:${session.role_entity?._id ?? ''}` : null;
-
-  const load = useCallback(async (gen: number) => {
+  const load = useCallback(async (gen: number, key: string) => {
     lastCheck.current = Date.now();
     try {
       const next = await authService.getTeamContext();
       if (gen !== generation.current) return;
       if (startedIn.current && next.workspaceId && next.workspaceId !== startedIn.current) {
         // Another tab moved this browser to a different workspace.
-        navigate(WORKSPACES_PATH, { replace: true, state: { changedElsewhere: true } });
+        navigateRef.current(WORKSPACES_PATH, { replace: true, state: { changedElsewhere: true } });
         return;
       }
       startedIn.current = next.workspaceId ?? startedIn.current;
-      setContext(next);
+      writeCachedContext(key, next);
+      setLoaded({ key, context: next });
     } catch {
       // A session-ending refusal has already been acted on by the API layer
       // (`auth:logout`). Anything else — an older server, a network blip —
-      // leaves us not knowing, which reads as "owner" (see the header).
+      // keeps what we last knew for this session, else reads as "owner".
       if (gen !== generation.current) return;
-      setContext(null);
-    } finally {
-      if (gen === generation.current) setStatus('ready');
+      setLoaded((prev) => ({
+        key,
+        context: prev?.key === key ? prev.context : readCachedContext(key),
+      }));
     }
-  }, [navigate]);
+  }, []);
 
   useEffect(() => {
     generation.current += 1;
     startedIn.current = null;
-    setContext(null);
-    if (!sessionKey) {
-      setStatus('idle');
-      return;
-    }
-    setStatus('loading');
-    void load(generation.current);
+    if (sessionKey) void load(generation.current, sessionKey);
   }, [sessionKey, load]);
 
   useEffect(() => {
@@ -122,29 +189,35 @@ export function TeamContextProvider({ children }: { children: ReactNode }) {
     const onVisible = () => {
       if (document.visibilityState !== 'visible') return;
       if (Date.now() - lastCheck.current < FOCUS_RECHECK_MIN_MS) return;
-      void load(generation.current);
+      void load(generation.current, sessionKey);
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [sessionKey, load]);
 
-  const refresh = useCallback(() => load(generation.current), [load]);
+  const refresh = useCallback(
+    () => (sessionKey ? load(generation.current, sessionKey) : Promise.resolve()),
+    [load, sessionKey],
+  );
 
   const value = useMemo<TeamContextState>(() => {
-    const isOwner = context ? context.isOwner : true;
+    const loading = status === 'loading';
+    const isOwner = context ? context.isOwner : !loading;
     const granted = context && !context.isOwner ? new Set(context.permissions) : null;
     return {
       status,
       context,
       isOwner,
       can: (permission: string) =>
-        permission === OWNER_ONLY
-          ? isOwner
-          : permission === STAFF_ONLY
-            ? !isOwner
-            : granted
-              ? granted.has(permission)
-              : true,
+        loading
+          ? false
+          : permission === OWNER_ONLY
+            ? isOwner
+            : permission === STAFF_ONLY
+              ? !isOwner
+              : granted
+                ? granted.has(permission)
+                : true,
       known: status === 'ready',
       refresh,
     };

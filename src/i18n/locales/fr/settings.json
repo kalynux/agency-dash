@@ -24,6 +24,7 @@
     "agentFeeProposalsOn": "Vos livreurs peuvent désormais proposer des frais de livraison et y répondre.",
     "agentFeeProposalsOff": "Vous seul pouvez désormais proposer des frais de livraison et y répondre.",
     "retry": "Réessayer",
+    "assignmentReadOnly": "Seuls les membres de l'équipe autorisés à répartir les expéditions peuvent modifier ces réglages.",
     "theme": "Thème",
     "themeHint": "Choisissez votre thème préféré",
     "themeFollowingDevice": "Suit votre appareil — actuellement {{theme}}",
