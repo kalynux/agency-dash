@@ -2,6 +2,7 @@ import { api, replaceCredential } from './api';
 import { authStrategy } from '@/platform/auth/strategy';
 import { startRefreshScheduler, stopRefreshScheduler } from '@/platform/auth/refreshScheduler';
 import { unregisterPushDevice } from '@/lib/pushDevice';
+import type { LanguageCode } from '@/i18n/config';
 import { ApiError, type AgencyAuthResponse, type AuthMeAgencyResponse } from '@/types/api';
 import type {
     SignInResult,
@@ -103,6 +104,11 @@ export interface AgencyRegisterInput {
     terms_accepted: true;
     /** From `?ref=` or typed. A bad one is ignored by the server, never refused. */
     referral_code?: string;
+    /**
+     * The language on screen; the profile starts in it. The short code only: the
+     * server ignores `fr-FR` without an error and starts the account in English.
+     */
+    preferred_language: LanguageCode;
 }
 
 /**
@@ -279,6 +285,7 @@ export const authService = {
                 // Dropped when empty. Registration-only: adding a role never
                 // takes one, and nothing in the response reports on it.
                 referral_code: input.referral_code || undefined,
+                preferred_language: input.preferred_language,
             })
             .then(captureSession);
     },

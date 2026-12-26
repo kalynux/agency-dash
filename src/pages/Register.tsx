@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useLanguage } from '@/i18n/useLanguage';
 import { authService } from '@/services/auth.service';
 import { useOnboarding } from '@/onboarding/store/onboarding.store';
 import { getApiErrorMessage } from '@/lib/errors';
@@ -67,6 +68,7 @@ const REGISTER_ERROR_OVERRIDES: Record<string, string> = {
  */
 export function Register() {
   const { t } = useTranslation('auth');
+  const { language } = useLanguage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { session, adoptSession } = useOnboarding();
@@ -112,6 +114,8 @@ export function Register() {
         // The resolver only lets a submit through with the box ticked.
         terms_accepted: true,
         referral_code: values.referral_code,
+        // What is on screen now, whether they picked it or the browser did.
+        preferred_language: language,
       });
 
       const step = res.data.role_entity.onboarding_step;

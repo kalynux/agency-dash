@@ -159,6 +159,10 @@ A user can hold **multiple roles** and log in under any of them independently.
 | `POST` | `/auth/mobile/magic/link` | Public | The **bearer twin** of `/auth/magic/link` — tokens in the body, no cookie. See [magic-login.md](./magic-login.md#bearer-clients--apiauthmobilemagic) |
 | `POST` | `/auth/mobile/magic/code` | Public | The bearer twin of `/auth/magic/code` |
 | `POST` | `/auth/email-change/confirm` | Public | Redeem an email-change token. **Public on purpose** — the link is tapped from a mail client. Requested by `PATCH /api/me/email`; see [../me/contact-change.md](../me/contact-change.md#post-apiauthemail-changeconfirm) |
+| `POST` | `/auth/workspace` (+ `/browser`, `/mobile` twins) | Public (ticket) | Redeem the ticket a `choose_workspace` login answered with. See [workspaces.md](./workspaces.md) |
+| `POST` | `/auth/switch-workspace` (+ twins) | Required | Move to another of the person's workspaces — same app: new session; other app: a handoff link |
+| `POST` | `/auth/handoff/redeem` (+ twins) | Public (code) | Redeem a 60-second handoff code from another app |
+| `GET` | `/me/workspaces` · `/me/team-context` | Required | The person's workspaces; what the current session may do in its business |
 
 There is **no** `POST /auth/refresh` or `/auth/verify-code` on this service, and no
 `/auth/mobile/logout`; the table above is the complete auth surface — **24 routes**, from
@@ -311,7 +315,7 @@ and applied before authentication:
 | Bucket | Limit | Paths |
 |---|---|---|
 | **credential** | **20/min/IP** | everything that presents a credential: `login`, `register`, `forgot-password`, `reset-password`, `add-role`, the verification routes, the `browser`/`mobile` login + register twins, **`/auth/email-change/confirm`, and all four magic routes** — `/auth/magic/link`, `/auth/magic/code`, `/auth/mobile/magic/link`, `/auth/mobile/magic/code`. **The default** — anything not in the session row is here, and a route added later inherits it |
-| **session** | **300/min/IP** | everything that merely extends a session you already hold. A closed, five-entry **allowlist** (`auth-paths.ts:38-77`): `/auth/me`, `/auth/auth-me` (prefix, covers `/:role`), `/auth/mobile/auth-me`, `/auth/browser/refresh`, `/auth/mobile/refresh` |
+| **session** | **300/min/IP** | everything that merely extends a session you already hold. A closed **allowlist** (`rate-limit/auth-paths.ts`): `/auth/me`, `/auth/auth-me` (prefix, covers `/:role`), `/auth/mobile/auth-me`, `/auth/browser/refresh`, `/auth/mobile/refresh`, and — since team accounts — `/auth/switch-workspace` with its `browser` / `mobile` twins. The ticket and handoff redemptions (`…/workspace`, `…/handoff/redeem`) are deliberately **not** on it: they redeem a secret, so they are credential-strict |
 
 > ⚠ **Two corrections here, 2026-09-06.** This said "all **three** routers" — there are **five**
 > mounted under `/auth` (`api/index.ts:96, 97, 98, 107, 122`), the two extra being the magic-login
@@ -373,6 +377,7 @@ Creates a new user and a role profile in one step. Sets both auth cookies on suc
 | `business_name` | string | ❌ | For `vendor`. Falls back to `name`. Stored on the vendor's **Store**, not on the vendor profile — see [`role_entity` Shapes](#role_entity-shapes). |
 | `agency_name` | string | ❌ | For `agency`. Falls back to `name`. Stored on the agency's **Magazin**, not on the agency profile. |
 | `terms_accepted` | boolean | **conditionally** | **Must be `true` for `vendor`, `agency` and `agent`** (vendor/agency since 2026-09-28, agent from agent app 0.1.3 the same day): the person ticked "I agree to the Terms of Service and Privacy Policy". Missing or `false` → `400 VALIDATION_ERROR` with `details.fields[].path = "terms_accepted"`. Not required for `customer` — a bot customer accepts with one button on the last onboarding step, which writes the same record (`role: "customer"`); accepted and recorded here if sent. Stored as `user.terms_acceptances[] = { role, accepted_at }`. |
+| `preferred_language` | string | ❌ | **Since 2026-12-26.** The language on screen: `en`, `fr`, `pt`, `es` or `ar`. The new profile starts in it (`preferred_language`; `preferences.language` for a customer), so its WhatsApp codes and notifications are in that language from the first one. Missing or unknown → ignored, never a `400`, and the profile starts in `en`. |
 
 > **Customer registration**: only `phone`, `name`, and `role: "customer"` are needed — but a
 > storefront should not call this. Customers register in the bot; see
@@ -467,9 +472,16 @@ Authenticates and sets role-scoped JWT cookies.
 |-------|------|----------|-------|
 | `identifier` | string | ✅ | Phone number **in E.164** (`+2348012345678`) or email address. Whichever it is, it must be valid — see [Contact formats](../README.md#contact-formats-phone--email). |
 | `password` | string | ✅ | Account password |
-| `role` | string | ❌ | Required if the user has multiple roles. |
+| `role` | string | ❌ | Legacy. A role the account holds signs straight into that own profile, exactly as before. |
+| `workspaceId` | string | ❌ | Sign straight into one workspace (`own:<role>` / `team:<memberId>`) — see [workspaces.md](./workspaces.md). |
+| `app` | string | ❌ | `vendor` · `agency` · `website` — which app is calling (owner decision O-4). That app lists only its own workspaces (the website lists all) and a workspace of another app answers `{ step: "handoff", handoff }` — see [workspaces.md § Per-app lists](./workspaces.md#per-app-lists--what-each-dashboard-sends). Omitted: the behaviour above. |
 
-> If the user only has one role, `role` can be omitted — it will be resolved automatically.
+> **Team accounts (2026-11, WP-5): sign in, then choose a workspace.** With neither `role` nor
+> `workspaceId`, a person with **one** workspace is signed in as before; a person with
+> **several** (two roles, or a role plus a staff seat) gets
+> `200 { step: "choose_workspace", ticket, ticketExpiresIn, workspaces }` with **no cookie**, and
+> redeems the ticket at `POST /auth/workspace`. The full decision matrix is in
+> [workspaces.md](./workspaces.md#post-login--the-decision-matrix).
 
 > **Note:** the identifier is normalised before lookup (emails lowercased, phone formatting
 > stripped), so `Ada@Example.COM` and `+234 801 234 5678` both resolve. A phone identifier that is
@@ -507,10 +519,12 @@ Sets cookies `access_token` and `refresh_token`.
 | `error.code` | Status | Cause |
 |---|---|---|
 | `AUTH_INVALID_CREDENTIALS` | `401` | Unknown identifier, or the wrong password |
-| `AUTH_ROLE_REQUIRED` | `400` | The account holds several roles and `role` was not specified |
-| `AUTH_ROLE_NOT_FOUND` | `403` | The requested `role` is not on the account. ⚠ **No `details`** — see the note under this table |
+| ~~`AUTH_ROLE_REQUIRED`~~ | ~~`400`~~ | **No longer answered by login** (team accounts, WP-5). A person with several workspaces now gets `200 { step: "choose_workspace", … }` instead — see [workspaces.md](./workspaces.md). `auth-me` without a role still answers it |
+| `AUTH_ROLE_NOT_FOUND` | `403` | The requested `role` is not on the account **and** the person holds no staff seat of it. ⚠ **No `details`** — see the note under this table |
+| `AUTH_WORKSPACE_UNAVAILABLE` | `403` | `workspaceId` is not one of the person's, names a suspended seat, or the person has no workspace at all |
+| `AUTH_TEAM_MEMBER_SUSPENDED` / `AUTH_TEAM_MEMBER_REMOVED` | `403` | Only on later requests of a staff session — see [workspaces.md](./workspaces.md#staff-sessions) |
 | `AUTH_ACCOUNT_SUSPENDED` | `403` | `User.status` is not `active`. Raised **after** the password is verified, so it is never an oracle for which accounts exist |
-| `AUTH_VENDOR_SUSPENDED` | `403` | The vendor **profile** is `inactive` — a different axis from the account above, and its own code because the remedy differs |
+| `AUTH_VENDOR_SUSPENDED` | `403` | The vendor **profile** is `inactive` — a different axis from the account above, and its own code because the remedy differs. Since 2026-12-22 the **refresh** endpoints answer it too (owner and staff), so a refresh failing with it must show the suspension, not loop |
 | `VALIDATION_ERROR` | `400` | `identifier` is not a well-formed E.164 phone or email address, or `password` is empty |
 
 > **A customer who has never run a password reset always gets `AUTH_INVALID_CREDENTIALS`
@@ -522,8 +536,9 @@ Sets cookies `access_token` and `refresh_token`.
 > Both this table and [`GET /auth/auth-me/:role`](#get-authauth-merole) said *"`details.role`
 > echoes it"*, and **it never arrives.** The service does raise the code with `{ role }`
 > (`auth.service.ts:364` and `:431`), but a 403 puts it in the **`authorization`** category, and
-> that category's `details` is cut down at the response boundary to a four-key allowlist —
-> `required`, `requiredAny`, `resource`, `hint` and nothing else
+> that category's `details` is cut down at the response boundary to a short allowlist —
+> `required`, `requiredAny`, `resource`, `hint`, and (since 2026-12-24) `apps`, the wrong-app
+> sign-in refusal's list ([workspaces.md](./workspaces.md)) — and nothing else
 > (`core/error-detail-policy.ts:29-33`). `role` is not on the list, so the projected object is
 > empty and, per ADR-005 D-9, **`details` is omitted from the response entirely.**
 >
@@ -873,6 +888,7 @@ Adds a second role to an **already authenticated** user. Sets cookies scoped to 
 | `business_name` | string | ❌ | For `vendor`. Provisions the Store |
 | `agency_name` | string | ❌ | For `agency`. Provisions the Magazin |
 | `terms_accepted` | boolean | **conditionally** | **Must be `true` when adding `vendor`, `agency` or `agent`**, same rule and same `VALIDATION_ERROR` as [register](#post-authregister). Appends `{ role, accepted_at }` to `user.terms_acceptances` in the same update that adds the role |
+| `preferred_language` | string | ❌ | **Since 2026-12-26.** The language on screen: `en`, `fr`, `pt`, `es` or `ar`. Written to the profile being added only; the person's other profiles keep theirs. Missing or unknown → ignored, never a `400`, and the profile starts in `en`. |
 
 > **The new pair does not restart the 90-day clock.** This route sits behind `requireAuth`, so
 > the caller presented a token rather than a credential; `auth_time` is copied from the token
@@ -1526,8 +1542,9 @@ Bearer clients (/auth/mobile/*):
 ```
 1. POST /api/auth/login   { identifier, password, role: "vendor" }
       → Sets cookies scoped to "vendor"
-      → `role` is REQUIRED whenever the account holds more than one role;
-        omitting it is 400 AUTH_ROLE_REQUIRED
+      → `role` is optional. Omitting it with several roles (or a staff seat) now answers
+        200 { step: "choose_workspace", ticket, workspaces } — no longer 400
+        AUTH_ROLE_REQUIRED. Redeem with POST /api/auth/workspace (see workspaces.md)
 
 (to switch to another role the account already holds — no password:)
 2. GET /api/auth/auth-me/agency          (…/mobile/auth-me/agency for bearer)
