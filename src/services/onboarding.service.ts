@@ -13,8 +13,9 @@ export const onboardingService = {
      * GET /api/agency/onboarding/status
      *
      * Returns a detailed breakdown of the current onboarding state.
-     * Used for UX enrichment (missing fields, warnings) inside step forms.
-     * NOT used for routing — routing is driven exclusively by
+     * Read for `phoneVerification`: whether to ask for the WhatsApp number
+     * before the current step (`onboarding/whatsapp-step.ts`).
+     * NOT used to pick the step — that is driven exclusively by
      * auth-me/agency → role_entity.onboarding_step.
      */
     getStatus(): Promise<OnboardingStatusResponse> {

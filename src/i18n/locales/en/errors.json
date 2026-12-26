@@ -647,6 +647,7 @@
     "PHONE_VERIFICATION_TOO_MANY_ATTEMPTS": "Too many attempts, so that code has been cancelled. Ask for a new one.",
     "PHONE_VERIFICATION_RESEND_TOO_SOON": "Wait {{seconds}}s before asking for another code.",
     "PHONE_VERIFICATION_DELIVERY_FAILED": "We couldn't send your code on WhatsApp right now. Please try again in a minute.",
+    "ONBOARDING_PHONE_UNVERIFIED": "The owner needs to confirm the agency's WhatsApp number first.",
     "MAGIC_LINK_INVALID": "This sign-in link is no longer valid. Ask the bot for a new one.",
     "MAGIC_LINK_EXPIRED": "This sign-in link has expired. Ask the bot for a new one.",
     "MAGIC_CODE_INVALID": "That sign-in code isn't right. Ask the bot for a new one.",

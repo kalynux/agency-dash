@@ -258,8 +258,8 @@ export const authService = {
      *
      * A fresh agency comes back at `onboarding_step: 1` (logistics), so this
      * flows straight into the existing onboarding subsystem. Phone/WhatsApp
-     * verification is NOT part of registration — it already lives in agency
-     * settings.
+     * verification is NOT part of registration — onboarding opens with it
+     * (`onboarding/steps/ConfirmWhatsApp.tsx`).
      *
      * `role` is fixed: `RegisterSchema` defaults it to `'vendor'`, so omitting it
      * would silently register the wrong kind of account.

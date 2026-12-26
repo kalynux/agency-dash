@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useOnboarding } from '@/onboarding/store/onboarding.store';
+import { OnboardingSkeleton } from './OnboardingSkeleton';
+import { ConfirmWhatsApp } from './steps/ConfirmWhatsApp';
 import { Step1Logistics } from './steps/Step1Logistics';
 import { Step2Payout } from './steps/Step2Payout';
 import { Step3Branding } from './steps/Step3Branding';
@@ -36,7 +38,13 @@ function UnknownStepFallback({ step }: { step: number | null }) {
  *   The store's goBack() and wrapStep() handle programmatic navigation.
  */
 export function OnboardingRouter() {
-    const { currentStep } = useOnboarding();
+    const { currentStep, whatsAppStep } = useOnboarding();
+
+    // The WhatsApp number comes before every step. Drawn in place of the step
+    // rather than at an address of its own, so afterwards the user is exactly
+    // where they were heading, with that step's draft restored.
+    if (whatsAppStep.state === 'checking') return <OnboardingSkeleton />;
+    if (whatsAppStep.state === 'show') return <ConfirmWhatsApp />;
 
     return (
         <Routes>

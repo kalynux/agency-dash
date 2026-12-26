@@ -35,6 +35,24 @@
     "optional": "Facultatif",
     "remove": "Supprimer"
   },
+  "whatsapp": {
+    "title": "Confirmez votre numéro WhatsApp",
+    "description": "Nous enverrons un code à six chiffres à ce numéro sur WhatsApp.",
+    "descriptionActivates": "Nous enverrons un code à six chiffres à ce numéro sur WhatsApp. Le confirmer active votre compte.",
+    "numberLabel": "Votre numéro WhatsApp",
+    "wrongNumber": "Mauvais numéro ?",
+    "send": "Envoyer le code",
+    "sendIn": "Envoyer le code dans {{seconds}} s",
+    "later": "Plus tard",
+    "codeTitle": "Saisissez votre code",
+    "codeSent": "Nous avons envoyé un code à votre numéro WhatsApp.",
+    "codeExpires": "Le code est valable jusqu'à {{time}}.",
+    "confirm": "Confirmer le numéro",
+    "numberTitle": "Saisissez votre numéro WhatsApp",
+    "numberDescription": "Nous enverrons le code à ce numéro. Une fois confirmé, il servira aussi à vous connecter.",
+    "stillUnconfirmed": "Votre code est correct, mais le numéro n'est pas encore confirmé. Envoyez un nouveau code.",
+    "support": "Toujours bloqué ? Écrivez-nous à"
+  },
   "logistics": {
     "title": "Configuration logistique",
     "description": "Sélectionnez vos régions de couverture et configurez votre ou vos adresses de siège.",

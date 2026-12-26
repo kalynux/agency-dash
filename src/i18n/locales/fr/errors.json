@@ -647,6 +647,7 @@
     "PHONE_VERIFICATION_TOO_MANY_ATTEMPTS": "Trop de tentatives : ce code a été annulé. Demandez-en un nouveau.",
     "PHONE_VERIFICATION_RESEND_TOO_SOON": "Attendez {{seconds}} s avant de demander un autre code.",
     "PHONE_VERIFICATION_DELIVERY_FAILED": "Nous n'avons pas pu envoyer votre code sur WhatsApp pour le moment. Réessayez dans une minute.",
+    "ONBOARDING_PHONE_UNVERIFIED": "Le propriétaire doit d'abord confirmer le numéro WhatsApp de l'agence.",
     "MAGIC_LINK_INVALID": "Ce lien de connexion n'est plus valide. Demandez-en un nouveau au bot.",
     "MAGIC_LINK_EXPIRED": "Ce lien de connexion a expiré. Demandez-en un nouveau au bot.",
     "MAGIC_CODE_INVALID": "Ce code de connexion n'est pas correct. Demandez-en un nouveau au bot.",

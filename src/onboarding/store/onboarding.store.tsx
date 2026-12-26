@@ -14,6 +14,19 @@ import { passesLaunchGate } from '@/lib/biometricUnlock';
 import { onboardingService } from '@/services/onboarding.service';
 import { agencyProfileService } from '@/services/agency-profile.service';
 import { ApiError } from '@/types/api';
+import {
+    WHATSAPP_STEP_CLEAR,
+    forgetWhatsAppStepPostponed,
+    initialWhatsAppStep,
+    isPhoneStillRequired,
+    isPhoneUnverifiedError,
+    rememberWhatsAppStepPostponed,
+    wasWhatsAppStepPostponed,
+    whatsAppStepAfterRefusal,
+    whatsAppStepFromStatus,
+    type WhatsAppStep,
+} from '@/onboarding/whatsapp-step';
+import type { PhoneVerificationConfirmResult } from '@/types/phone-verification.types';
 import type { DeliveryAgencyProfile, UpdateAgencyProfilePayload } from '@/types/agency-profile.types';
 import type {
     AgencyAccountStatus,
@@ -62,6 +75,19 @@ export interface OnboardingState {
     // stored copy went stale on every navigation the store did not perform —
     // a stepper tap, Android back, a typed URL — and then "Back" computed from
     // it. The layout reads `stepKey`, and `goBack` is told where it is.
+
+    /**
+     * The "Confirm your WhatsApp number" screen, which comes before every step.
+     * `OnboardingRouter` shows it; the rules are in `onboarding/whatsapp-step.ts`.
+     */
+    whatsAppStep: WhatsAppStep;
+    /** "Later" — only offered while the server does not require the number. */
+    postponeWhatsAppStep: () => void;
+    /**
+     * After an accepted code: read the status and the session again, then close
+     * the screen. `false` when the server still wants the number confirmed.
+     */
+    finishWhatsAppStep: (result: PhoneVerificationConfirmResult) => Promise<boolean>;
 
     /**
      * Draft form values for each step.
@@ -151,6 +177,8 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
         policies: null,
     });
 
+    const [whatsAppStep, setWhatsAppStep] = useState<WhatsAppStep>(WHATSAPP_STEP_CLEAR);
+
     const initCalled = useRef(false);
 
     const currentStep = session?.role_entity.onboarding_step ?? null;
@@ -192,6 +220,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
 
             const res = await authService.getAuthMeAgency();
             setSession(res.data);
+            setWhatsAppStep(initialWhatsAppStep(res.data, wasWhatsAppStepPostponed(res.data)));
         } catch (err) {
             if (err instanceof ApiError && err.isUnauthorized) {
                 setSession(null);
@@ -205,6 +234,59 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
         } finally {
             setIsInitializing(false);
         }
+    }, []);
+
+    // ── The WhatsApp number, before step 1 ────────────────────────────────────
+
+    /** The account being checked; `null` when nothing is. */
+    const checkingFor = whatsAppStep.state === 'checking' ? (session?.role_entity._id ?? null) : null;
+    useEffect(() => {
+        if (!checkingFor) return;
+        let cancelled = false;
+        onboardingService
+            .getStatus()
+            .then(
+                (res) => whatsAppStepFromStatus(res.data?.phoneVerification),
+                // Unanswered is no reason to stop anybody: if the server does
+                // insist, the first save it refuses opens the screen.
+                () => WHATSAPP_STEP_CLEAR,
+            )
+            .then((next) => {
+                if (!cancelled) setWhatsAppStep(next);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [checkingFor]);
+
+    const postponeWhatsAppStep = useCallback(() => {
+        rememberWhatsAppStepPostponed(session);
+        setWhatsAppStep(WHATSAPP_STEP_CLEAR);
+    }, [session]);
+
+    const finishWhatsAppStep = useCallback(async (result: PhoneVerificationConfirmResult) => {
+        const [status, me] = await Promise.allSettled([
+            onboardingService.getStatus(),
+            authService.getAuthMeAgency(),
+        ]);
+        if (status.status === 'fulfilled' && isPhoneStillRequired(status.value.data?.phoneVerification)) {
+            return false;
+        }
+        if (me.status === 'fulfilled') {
+            // The code may also have activated the account and moved the sign-in
+            // number, so the whole session is taken from the server.
+            setSession(me.value.data);
+        } else {
+            setSession((prev) =>
+                prev && {
+                    ...prev,
+                    user: { ...prev.user, login_phone: result.phone },
+                    role_entity: { ...prev.role_entity, phone: result.phone, phone_verified: true },
+                },
+            );
+        }
+        setWhatsAppStep(WHATSAPP_STEP_CLEAR);
+        return true;
     }, []);
 
     /**
@@ -265,13 +347,21 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
                     err instanceof ApiError
                         ? err
                         : new ApiError(500, 'SUBMIT_FAILED', 'Step submission failed');
+                // The step saved its draft before submitting, so nothing typed is
+                // lost while the WhatsApp screen stands in for it.
+                const next = isPhoneUnverifiedError(apiErr) ? whatsAppStepAfterRefusal(session) : null;
+                if (next) {
+                    // An earlier "Later" no longer holds, not even after a reload.
+                    forgetWhatsAppStepPostponed();
+                    setWhatsAppStep(next);
+                }
                 setError(apiErr);
                 throw apiErr;
             } finally {
                 setIsSubmitting(false);
             }
         },
-        [handleStepResponse],
+        [handleStepResponse, session],
     );
 
     const submitLogistics = useCallback(
@@ -315,6 +405,8 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     useEffect(() => {
         const onHardLogout = () => {
             setSession(null);
+            setWhatsAppStep(WHATSAPP_STEP_CLEAR);
+            forgetWhatsAppStepPostponed();
             setDrafts({ logistics: null, payout: null, branding: null, policies: null });
             // Same reset `logout()` performs: a later visit to a guarded route
             // is free to ask the server again.
@@ -327,6 +419,7 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
 
     const adoptSession = useCallback((next: AgencyAuthSession) => {
         setSession(next);
+        setWhatsAppStep(initialWhatsAppStep(next, wasWhatsAppStepPostponed(next)));
         setError(null);
         // The login response IS the session, and it is newer than anything
         // `auth-me` could return, so the boot call is already satisfied.
@@ -397,6 +490,8 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
             // best-effort
         } finally {
             setSession(null);
+            setWhatsAppStep(WHATSAPP_STEP_CLEAR);
+            forgetWhatsAppStepPostponed();
             setDrafts({ logistics: null, payout: null, branding: null, policies: null });
             initCalled.current = false;
             navigate('/login', { replace: true });
@@ -413,6 +508,9 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
                 isSubmitting,
                 error,
                 currentStep,
+                whatsAppStep,
+                postponeWhatsAppStep,
+                finishWhatsAppStep,
                 drafts,
                 saveDraft,
                 initialize,

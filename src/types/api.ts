@@ -409,11 +409,24 @@ export type AgencyAuthResponse = AuthMeAgencyResponse;
 
 export type AgencyOnboardingStep = 0 | 1 | 2 | 3 | 4;
 
+/**
+ * The WhatsApp confirmation that comes before step 1, on both status endpoints.
+ * Absent on an older server. While `required` is true every onboarding step
+ * answers `422 ONBOARDING_PHONE_UNVERIFIED`. What to do with it is decided in
+ * `onboarding/whatsapp-step.ts`.
+ */
+export interface OnboardingPhoneStatus {
+  /** Always false while the server's switch is off, so never read it as "nothing to ask". */
+  required: boolean;
+  verified: boolean;
+}
+
 export interface CompletionStatus {
   onboardingStep: AgencyOnboardingStep;
   isComplete: boolean;
   missingFields: string[];
   stepLabel: string;
+  phoneVerification?: OnboardingPhoneStatus;
 }
 
 export interface OnboardingStepResponse {
@@ -441,6 +454,7 @@ export interface OnboardingStatusData {
   missingFields: string[];
   steps: OnboardingStatusStep[];
   warnings: string[];
+  phoneVerification?: OnboardingPhoneStatus;
 }
 
 export interface OnboardingStatusResponse {

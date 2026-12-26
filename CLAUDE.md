@@ -56,7 +56,7 @@ src/
 ### Routing
 
 - `/login` — redirects externally to `VITE_LOGIN_URL` (the main Wi-Mall site's login)
-- `/onboarding/*` — 4-step flow (logistics → payout → branding → policies), gated by `OnboardingGuard` + `StepGuard`. Each step is its own `PUT /api/agency/onboarding/{logistics,payout,branding,policies}`; there is no `PATCH .../onboarding/step`
+- `/onboarding/*` — 4-step flow (logistics → payout → branding → policies), gated by `OnboardingGuard` + `StepGuard`. Each step is its own `PUT /api/agency/onboarding/{logistics,payout,branding,policies}`; there is no `PATCH .../onboarding/step`. Before any of them the owner is asked to confirm their WhatsApp number (`src/onboarding/whatsapp-step.ts`; never a team member)
 - `/dashboard/*` — main app, gated by authentication + completed onboarding
 
 **Route guards:** `OnboardingGuard` checks auth; `StepGuard` prevents step skipping using server-driven `role_entity.onboarding_step`.

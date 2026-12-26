@@ -142,8 +142,12 @@ function StepProgress({
 interface OnboardingLayoutProps {
     children: ReactNode;
     ctaSlot?: ReactNode;
-    /** The step being rendered — and so the step the header shows. */
-    stepKey: AgencyOnboardingStep;
+    /**
+     * The step being rendered — and so the step the header shows. Left out by
+     * the WhatsApp screen, which comes before step 1 and has no number: no
+     * progress row, and no activation notice repeating what it asks for.
+     */
+    stepKey?: AgencyOnboardingStep;
 }
 
 export function OnboardingLayout({ children, ctaSlot, stepKey }: OnboardingLayoutProps) {
@@ -190,7 +194,7 @@ export function OnboardingLayout({ children, ctaSlot, stepKey }: OnboardingLayou
             </header>
 
             {/* ── Clickable Step progress ── */}
-            {displayStep !== 0 && (
+            {displayStep !== undefined && displayStep !== 0 && (
                 <nav aria-label={t('layout.progressLabel')} className="bg-card border-b border-border">
                     <StepProgress current={displayStep} maxReached={maxReached} />
                 </nav>
@@ -205,10 +209,10 @@ export function OnboardingLayout({ children, ctaSlot, stepKey }: OnboardingLayou
                 <div className="w-full max-w-xl mx-auto px-4 py-4 md:py-10">
                     {/* Outside the per-step animation: it is about the account,
                         not the step, so it should not re-enter on every step. */}
-                    <ActivationNotice variant="onboarding" />
+                    {stepKey !== undefined && <ActivationNotice variant="onboarding" />}
                     <AnimatePresence mode="wait" initial={false}>
                         <motion.div
-                            key={stepKey}
+                            key={stepKey ?? 'whatsapp'}
                             initial={{ opacity: 0, y: 16 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -10 }}

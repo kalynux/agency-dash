@@ -2,7 +2,7 @@
 // Responses are camelCase; the PATCH body (UpdateAgencyProfilePayload) is snake_case
 // and maps 1:1 to UpdateAgencyProfileSchema. Arrays/objects are FULL REPLACE.
 
-import type { AgencyPolicies, PayoutMethod } from '@/types/api';
+import type { AgencyPolicies, OnboardingPhoneStatus, PayoutMethod } from '@/types/api';
 import type { FileRef } from '@/types/file.types';
 
 export interface AgencyPayoutMobileMoneyResponse {
@@ -101,6 +101,7 @@ export interface AgencyCompletionStatus {
   isComplete: boolean;
   missingFields: string[];
   stepLabel: string;
+  phoneVerification?: OnboardingPhoneStatus;
 }
 
 export interface AgencyCompletionStatusResponse {
